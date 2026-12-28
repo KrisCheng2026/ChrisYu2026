@@ -1417,7 +1417,7 @@
      一排 然後拍照正中間」):圖示列在畫面最下面一排,
      左右各五顆、中間留一格給拍照金圈 (正中間);
      圖示+兩字小名,全名在 aria-label/title;順序照舊
-     (大廳→典藏櫃→專輯→台上→全場→【拍照】→座位→音樂影片
+     (大廳→典藏櫃→專輯→台上→全場→【拍照】→視角→音樂影片
      →紙花→留言→外觀;螢光/舞台兩顆 2026-12-28 user
      打叉拿掉)。 -->
 <nav class="hud hidden" id="rooms" aria-label="場館選單">
@@ -1430,7 +1430,7 @@
   </div>
   <span class="roomSpacer" aria-hidden="true"></span>
   <div class="roomSide">
-  <button class="btn" id="seatMapBtn" type="button" aria-haspopup="dialog" aria-controls="seatMap" aria-label="示意座位視角" title="示意座位視角"><svg class="roomIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="5" rx="1.5"/><rect x="4" y="11" width="7" height="5" rx="1.5"/><rect x="13" y="11" width="7" height="5" rx="1.5"/><path d="M7 20h10"/></svg><span class="roomLabel">座位</span></button>
+  <button class="btn" id="seatMapBtn" type="button" aria-haspopup="dialog" aria-controls="seatMap" aria-label="視角" title="視角"><svg class="roomIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5 4.8 6.2"/><path d="M12 19.5l7.2-13.3"/><path d="M4.8 6.2a9.6 9.6 0 0 1 14.4 0"/><circle cx="12" cy="19.5" r="1.7" fill="currentColor" stroke="none"/></svg><span class="roomLabel">視角</span></button>
   <button class="btn" id="lightToggleBtn" type="button" aria-expanded="false" aria-controls="lightPanel" aria-label="影音" title="影音"><svg class="roomIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="roomLabel">影音</span></button>
   <button class="btn confettiToggle" type="button" aria-pressed="false" aria-label="滿天紙花" title="滿天紙花"><svg class="roomIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1M4 13h3M17 13h3"/><circle cx="12" cy="13" r="1.6"/><path d="M8 20.5c1.2-1.6 2.8-1.6 4 0s2.8 1.6 4 0"/></svg><span class="roomLabel">紙花</span></button>
   <button class="btn gold guestbookOpenBtn hidden" type="button" aria-haspopup="dialog" aria-controls="guestbookOverlay" aria-label="留言牆" title="留言牆"><svg class="roomIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="roomLabel">留言</span></button>
@@ -1552,8 +1552,8 @@
 <div id="seatMap" class="hidden" role="dialog" aria-modal="true" aria-labelledby="seatMapTitle">
   <div id="seatMapCard">
     <div id="seatMapHead">
-      <div id="seatMapTitle">示意座位視角</div>
-      <button id="seatMapClose" type="button" aria-label="關閉示意座位視角">✕</button>
+      <div id="seatMapTitle">視角</div>
+      <button id="seatMapClose" type="button" aria-label="關閉視角">✕</button>
     </div>
     <div id="seatMapSub">示意圖 · 點區看舞台</div>
     <svg id="seatSvg" viewBox="0 0 320 348" role="group" aria-label="示意座位區圖">
@@ -1684,7 +1684,7 @@
     <div id="fallbackBtns">
       <button class="btn fbViewBtn on" type="button" data-fbview="overview" aria-pressed="true">場館全景</button>
       <button class="btn fbViewBtn" type="button" data-fbview="stage" aria-pressed="false">台上回望台下</button>
-      <button class="btn" id="fbSeatMapBtn" type="button" aria-haspopup="dialog" aria-controls="seatMap">示意座位視角</button>
+      <button class="btn" id="fbSeatMapBtn" type="button" aria-haspopup="dialog" aria-controls="seatMap">視角</button>
       <button class="btn confettiToggle" type="button" aria-pressed="false">滿天紙花</button>
       <button class="btn gold guestbookOpenBtn hidden" type="button" aria-haspopup="dialog" aria-controls="guestbookOverlay">留言牆</button>
       <button id="fallbackRetry" type="button">重新載入</button>
@@ -2780,12 +2780,12 @@ function enterInnerArena(fromLobby){
     &&lmSuspendedByVideo
     &&typeof lightMusicVideoResume==='function')
     lightMusicVideoResume(); /* 影片在外觀關掉:回場內才接回音樂 */
-  /* 自動播歌 (2026-12-28 user:沒有自動播歌):Apple 官方
-     播放器不能程式啟動,所以進大廳/場內都直接啟動官方
-     試聽,不再只有大廳。第一次被瀏覽器擋下時保留
-     pending,下一次點畫面/房間/搖桿就接著播(見
-     lmRequestAutoplay);已經在播不打斷,播影片時不啟動,
-     手動暫停過也不硬開。 */
+  /* 音樂順序 (2026-12-29 user:一定要從第1種開始試,
+     不行才能換下一個):進大廳/場內先就定位第1種官方
+     播放器,不直接啟動第2種試聽;第1種被擋才自動換
+     第2種 (lmRequestAutoplay 有閘門,第1種還在試時
+     不跳)。已經在播不打斷,播影片時不啟動,手動
+     暫停過也不硬開。 */
   if(!videoOn&&typeof lmAutoplayPending!=='undefined'
     &&lmAutoplayPending
     &&typeof lmRequestAutoplay==='function')lmRequestAutoplay();
@@ -3254,10 +3254,17 @@ function lmAltAutoPreview(){
   lmAltPlayPreview(scope);
   return true;
 }
-/* 自動播歌總開關 (2026-12-28 user:沒有自動播歌):
-   進場/換歌/影片結束都走這裡啟動官方試聽。播影片時
-   先記 pending,影片關了再播;已經在播/剛試過不重複
-   呼叫 play();被擋下 pending 留著,下一次點按接播。 */
+/* 自動播歌總開關 (2026-12-28 user:沒有自動播歌;
+   2026-12-29 user 更正:「音樂一定要從第1種播放器
+   開始試喔,不行才能換下一個」):進場/換歌/影片
+   結束都先就定位第1種官方播放器試,不直接跳第2種
+   試聽;只有第1種被偵測擋下 (lmAppleFallbackActive,
+   見 lmAppleShowFallback) 才走這裡自動換第2種。
+   第1種載入正常就停在它那裡等她按 ▶,第2種/第3種
+   常駐可手動換。播影片時先記 pending,影片關了
+   再從第1種試起;已經在播/剛試過不重複呼叫
+   play();第2種被瀏覽器擋下 pending 留著,下一次
+   點按接播。 */
 function lmRequestAutoplay(){
   if(!lightMusic||lightMusicSource!=='apple')return false;
   if(videoOverlayActive()||lmSuspendedByVideo){
@@ -3267,6 +3274,9 @@ function lmRequestAutoplay(){
   if(lmAltPreviewState==='failed'){
     lmAutoplayPending=false;return false;
   }
+  /* 第1種還在試 (載入中/就定位):不跳下一個,
+     pending 留著,被擋那一刻再接播第2種 */
+  if(!lmAppleFallbackActive)return false;
   var audible=false;
   lmAltScopes().forEach(function(o){
     if(o.audio&&!o.audio.paused&&!o.audio.ended)audible=true;
@@ -3414,9 +3424,10 @@ function lmAppleShowFallback(){
   if(miniBtn)miniBtn.classList.toggle('hidden',fallbackShown);
   var fbReload=document.getElementById('fbAppleReloadBtn');
   if(fbReload)fbReload.classList.add('hidden');
-  /* 第1種被擋自動換第2種試聽 (user 升級):試聽列佔
-     播放器位置,播起來再縮 (playing handler)。進場/
-     換歌時已經自動試播過,這裡只在還 pending 時接播,
+  /* 第1種被擋自動換第2種試聽 (user 升級;2026-12-29
+     user:一定要從第1種開始試,不行才能換下一個 —
+     這裡就是「不行」的那一刻):試聽列佔播放器位置,
+     pending 時直接接播,播起來再縮 (playing handler),
      她手動暫停過就不硬開。沒有試聽的首才縮成第3種
      小膠囊 (user: 不然好大一個)。 */
   var autoPreview=lmAutoplayPending
@@ -3472,26 +3483,13 @@ function lmSetApplePlayer(url){
   lmApplePlayerUrl=url||'';
   clearTimeout(lmAppleLoadTimer);lmAppleLoadTimer=null;
   lmAppleLoadToken++;
-  if(url&&lmAppleBlocked){
-    /* 已知這裡擋 embed:換歌直接第2種試聽,不再等偵測 */
-    lmAppleFallbackActive=true;
-    frames.forEach(function(o){
-      if(!o.wrap||!o.fr)return;
-      o.wrap.classList.add('hidden');
-      o.fr.onload=null;o.fr.onerror=null;
-      if(o.fr.getAttribute('src'))o.fr.removeAttribute('src');
-    });
-    var bMini=document.getElementById('appleMiniBtn');
-    if(bMini)bMini.classList.toggle('hidden',fallbackShown);
-    var bFbReload=document.getElementById('fbAppleReloadBtn');
-    if(bFbReload)bFbReload.classList.add('hidden');
-    /* 直接自動播第2種試聽;播起來再縮右下角,自動播放
-       被擋就展開停在就定位。沒有試聽才縮成第3種膠囊 */
-    setAppleMini(true); /* 一排:試聽列佔播放器位置 */
-    lmAppleSyncFallbackUI();
-    syncBottomDock();
-    return;
-  }
+  /* 每次就定位都從第1種開始試 (2026-12-29 user:
+     「音樂一定要從第1種播放器開始試喔,不行才能換
+     下一個」):上一首/上次被擋的記憶不沿用,換歌、
+     進場、影片結束接回都重新載入第1種官方播放器;
+     偵測到被擋 (CSP 事件/空白頁/逾時) 才自動換
+     第2種試聽,第2種也不行才指第3種。 */
+  lmAppleBlocked=false;
   lmAppleFallbackActive=false;
   lmAppleSyncFallbackUI();
   frames.forEach(function(o,i){
@@ -3756,10 +3754,11 @@ function lmStartApple(embedUrl,title,cued){
   lmAppleCued=(cued!==false&&!embedUrl)||lmAppleTitle==='寫情書';
   lmAppleEmbed=embedUrl||LM_APPLE_EMBED;
   /* 播放器一排 (2026-12-28 user):新歌就定位直接一排,
-     不先展開大面板。自動播歌 (同日 user:沒有自動
-     播歌):就定位後直接啟動官方試聽播起來,不等她
-     再按官方播放器的 ▶;進場那一下/選歌那一下都是
-     使用者操作,play() 在同一個操作裡呼叫才放行。 */
+     不先展開大面板。順序 (2026-12-29 user:一定要從
+     第1種開始試,不行才能換下一個):先就定位第1種
+     官方播放器,pending 記著;第1種被偵測擋下才
+     自動換第2種試聽播起來 (lmAppleShowFallback),
+     載入正常就等她按官方播放器的 ▶。 */
   appleFocusArmed=true;cancelAppleMini();
   setAppleMini(true);
   lmAltOpen=false;lmAltStop();
@@ -3901,8 +3900,9 @@ function lightMusicVideoResume(){
       lmSetApplePlayer(lmAppleEmbed);
       lmAppleStartedAt=performance.now();
       syncLightUI();
-      /* 影片關了歌自己接回來,不用再按 ▶;被擋就
-         pending 留著,下一次點按接播 */
+      /* 影片關了音樂接回來:一樣從第1種開始試
+         (2026-12-29 user),第1種被擋才自動換第2種;
+         第2種被瀏覽器擋下 pending 留著,下一次點按接播 */
       if(lmAutoplayPending)lmRequestAutoplay();
     }
   }
@@ -6222,10 +6222,17 @@ function makeHeartStickGeo(){
   uv.needsUpdate=true;
   return geo;
 }
+/* 臉不貼圖+白紙別出現 (2026-12-29 user):觀眾臉上
+   不貼任何貼圖、也不留空白白面 — 全場觀眾的眼睛/眉
+   是立體小零件(見下方 seated audience 的 faceEyes
+   等,instanced),膚色加深、頭是膚色球體、頭髮是
+   髮殼;頭邊/身上/椅背的空白淡色平面(手機面、背板、
+   座號牌)全部拿掉。歌手照舊用原本編過的臉。 */
+
 /* Entrance audience: two loose queues heading for the doors plus a few
    small groups on the plaza. Proper proportions (legs / torso / arms /
-   head with hair), muted rain-night clothing, a few umbrellas and phone
-   lights — instanced part by part so it stays a handful of draw calls.
+   head with hair), muted rain-night clothing and a few umbrellas
+   — instanced part by part so it stays a handful of draw calls.
    Local forward is +Z; rotY=PI faces the arena (-Z). */
 (function(){
   var spots=[];
@@ -6245,7 +6252,7 @@ function makeHeartStickGeo(){
   var cloth=[0x2e3a5c,0x6e2f3c,0x2e5e5a,0xb08a3e,0x565d6e,0xd8d3c8,0xc98a9a,
              0x3e5c3a,0x22262e,0x7a4a2e,0x4a6e9e,0x8a8f9a,0x5c2e4e,0x2e7e8c];
   var pants=[0x232a3c,0x1c1e24,0x3c4454,0x5c5244,0x2e3c5c,0x6e6252];
-  var skins=[0xf0c8a8,0xe8b48f,0xd9a878,0xc98d64];
+  var skins=[0xe0aa7e,0xd69a6e,0xc98a5e,0xb87a52]; /* 膚色加深,不白紙臉 */
   var hairs=[0x14100c,0x241a12,0x3a281a,0x5c3a22,0x7a4a2a,0x9a9a9a];
   var umbCols=[0x8c2f3c,0x24365e,0x1e5e5a,0x22262e,0xb08a3e,0x5c2e4e];
   function inst(geo,material,count){
@@ -6268,9 +6275,9 @@ function makeHeartStickGeo(){
   var umbs=inst(new THREE.ConeGeometry(0.92,0.36,10,1,true),
     new THREE.MeshStandardMaterial({roughness:0.65,side:THREE.DoubleSide}),umbAt.length);
   var poles=inst(new THREE.CylinderGeometry(0.022,0.022,0.95,6),stdMat(),umbAt.length);
-  var phoneAt=spots.map(function(s,i){return i;}).filter(function(i){return hash01(i*29+9)<0.4;});
-  var phones=inst(new THREE.BoxGeometry(0.15,0.23,0.035),
-    new THREE.MeshBasicMaterial({color:0xf2f8ff,toneMapped:false}),phoneAt.length);
+  /* 白紙別出現 (2026-12-29 user:「觀眾如果臉上白紙
+     乾脆別出現」):入口排隊觀眾胸前那塊空白白手機盒
+     拿掉,不再有白紙面貼在人身上。 */
   var shadows=inst(new THREE.CircleGeometry(0.42,14),
     new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.38,depthWrite:false}),N);
   var refls=inst(new THREE.PlaneGeometry(0.52,1.7),
@@ -6332,15 +6339,12 @@ function makeHeartStickGeo(){
     place(poles,k,s,0.2,1.56,0.1,1,1,1,0.12,0.1);
     poles.setColorAt(k,col.set(0x2a2e38));
   });
-  phoneAt.forEach(function(i,k){
-    place(phones,k,spots[i],0.16,1.18,0.3,1,1,1,-0.35,0);
-  });
   bagAt.forEach(function(i,k){
     var s=spots[i],sd=hash01(i*59)<0.5?-1:1;
     place(bags,k,s,sd*0.27,1.02,-0.14,0.78,1.05,0.5,0,sd*0.1);
     bags.setColorAt(k,col.set([0x3c4454,0x6e2f3c,0x2e5e5a,0x8a7a5f,0x22262e][k%5]));
   });
-  [legs,shoes,torsos,shoulders,arms,hands,necks,heads,hairM,bags,umbs,poles,phones,shadows,refls].forEach(function(m){
+  [legs,shoes,torsos,shoulders,arms,hands,necks,heads,hairM,bags,umbs,poles,shadows,refls].forEach(function(m){
     m.instanceMatrix.needsUpdate=true;
     if(m.instanceColor)m.instanceColor.needsUpdate=true;
   });
@@ -7455,7 +7459,7 @@ setProgress(70,'架舞台與大螢幕…');await tick();
    全部的東西喔 因為要讓觀眾看影片」): EVERYTHING on the
    stage rides the singer lift down below the floor — singer,
    band, instruments, amps, wedges, front subs/fixtures,
-   security + barricade, the stage deck / platform / tiers /
+   the stage deck / platform / tiers /
    steps / fascia itself, truss towers + top truss, line-array
    hangs, ring supports, proscenium columns, beams, haze —
    so the house sees nothing but the three video screens
@@ -8086,10 +8090,12 @@ var oldBandGroup=stageLiftGroup(inn,4.4);oldBandGroup.userData.liftOldBand=true;
 (function(){
   var cabBlack=mat(0x0a0b0e,0.82,0.12);
   var grilleDark=mat(0x171a20,0.95,0.02);
+  /* 音箱貼舞台前緣排一排;舞台跟觀眾席中間不放保全、
+     不放圍欄 (2026-12-29 user:「是我不要」) */
   [-11,-8.8,-6.6,-4.4,-2.2,2.2,4.4,6.6,8.8,11].forEach(function(x){
-    box(1.7,0.92,0.82,cabBlack,x,0.46,-16.42,frontGearGroup);
-    box(1.52,0.74,0.05,grilleDark,x,0.46,-15.99,frontGearGroup);
-    box(1.7,0.07,0.86,mat(0x050607,0.9,0.05),x,0.955,-16.42,frontGearGroup);
+    box(1.7,0.92,0.82,cabBlack,x,0.46,-16.76,frontGearGroup);
+    box(1.52,0.74,0.05,grilleDark,x,0.46,-16.33,frontGearGroup);
+    box(1.7,0.07,0.86,mat(0x050607,0.9,0.05),x,0.955,-16.76,frontGearGroup);
   });
   [-9.9,-7.7,-5.5,-3.3,-1.1,1.1,3.3,5.5,7.7,9.9].forEach(function(x,i){
     box(0.4,0.26,0.4,cabBlack,x,1.6,-17.42,frontGearGroup);
@@ -8146,7 +8152,7 @@ var waveSticks=function(){};
              0x5c2e4e,0x2e7e8c,0xa85a4a,0x3c4454,0xd8b8c4,0x7e9e7a];
   var hairs=[0x14100c,0x1c1410,0x241a12,0x33241a,0x4a3220,0x5c3420,
              0x7a7a7a,0xa89070,0x3c2830];
-  var skins=[0xf0c8a8,0xe8b48f,0xd9a878,0xc98d64];
+  var skins=[0xe0aa7e,0xd69a6e,0xc98a5e,0xb87a52]; /* 膚色加深:臉不再一片白 (2026-12-29) */
   /* Lambert + low segment counts: ~2,500 seated people (sold out)
      must stay cheap on phones; smooth normals keep the silhouettes
      soft. Heads sit mostly under hair, so they run one segment
@@ -8163,7 +8169,11 @@ var waveSticks=function(){};
   var torsos=new THREE.InstancedMesh(makeTorsoGeo(),std(),N);
   /* low-segment tapered limbs: the silhouette carries the
      proportions, the full house keeps its frame rate */
-  var shoulders=new THREE.InstancedMesh(new THREE.SphereGeometry(0.1,isSmallScreen?5:6,isSmallScreen?3:4),std(),N*2);
+  /* 觀眾平庸一點換效能 (2026-12-29 user:「如果影響效能
+     觀眾平庸一點」):看台/特2的肩/頭/髮降段數,輪廓不變,
+     面數少約三成;特1的臉是立體小零件、全 instanced
+     (臉不貼圖,2026-12-29 user),draw call 很少。 */
+  var shoulders=new THREE.InstancedMesh(new THREE.SphereGeometry(0.1,5,3),std(),N*2);
   /* legs/shoes/knees/ears/neck/forearm/hand: 特1 only (低階) */
   var thighs=new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.085,0.065,0.42,5,1,true),std(),Math.max(1,hiCount*2));
@@ -8191,8 +8201,8 @@ var waveSticks=function(){};
   var hairBuns=new THREE.InstancedMesh(new THREE.SphereGeometry(0.065,7,5),std(),Math.max(1,bunAt.length));
   var necks=new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.045,0.055,0.14,6),std(),Math.max(1,hiCount));
-  var heads=new THREE.InstancedMesh(new THREE.SphereGeometry(0.12,isSmallScreen?7:9,isSmallScreen?5:7),std(),N);
-  var hairM=new THREE.InstancedMesh(new THREE.SphereGeometry(0.125,isSmallScreen?7:10,isSmallScreen?5:8),std(),N);
+  var heads=new THREE.InstancedMesh(new THREE.SphereGeometry(0.12,isSmallScreen?6:8,isSmallScreen?4:6),std(),N);
+  var hairM=new THREE.InstancedMesh(new THREE.SphereGeometry(0.125,isSmallScreen?6:8,isSmallScreen?4:6),std(),N);
   /* 特1觀眾升級 (2026-12-26 user:「特區觀眾升級，椅子
      完全不升」;2026-12-28 收窄到特1,特2/看台低階):
      a detail layer for the 特1 people ONLY — ponytails, long-hair back panels, collars /
@@ -8210,7 +8220,7 @@ var waveSticks=function(){};
   }
   var ponySub=floorSubset(181,0.24),longSub=floorSubset(191,0.4),
       collarSub=floorSubset(197,0.38),strapSub=floorSubset(211,0.32),
-      printSub=floorSubset(223,0.3),glassesSub=floorSubset(307,0.3);
+      glassesSub=floorSubset(307,0.3);
   var stdRich=function(){
     return new THREE.MeshStandardMaterial({color:0x8c8c8c,
       roughness:0.62,metalness:0.05});};
@@ -8230,37 +8240,32 @@ var waveSticks=function(){};
   var bags=new THREE.InstancedMesh(
     new THREE.BoxGeometry(0.21,0.17,0.08),
     stdRich(),Math.max(1,strapSub.at.length));
-  var backPrints=new THREE.InstancedMesh(
-    new THREE.BoxGeometry(0.27,0.32,0.018),
-    stdRich(),Math.max(1,printSub.at.length));
-  /* 觀眾臉可愛 (2026-12-28 加強四項整合,她判定「觀眾太
-     可愛了吧」全部整合):特區的人加圓眼睛+粉腮紅,三成
-     戴眼鏡(眼鏡那個最像粉絲);頭也改圓一點。只特區、
-     全 instanced,台上回望/特區近看才讀得到,遠看台不加
-     面數。臉在 local +Z(朝舞台那面)。 */
+  /* 白紙別出現 (2026-12-29):特1背上那塊淡色方板
+     (back print)拿掉 — 從座位後面看就是一張白紙
+     貼在人身上。衣服本身的顏色照舊。 */
+  /* 臉不貼圖+白紙別出現 (2026-12-29 user:「臉不貼圖
+     可以嗎」「觀眾如果臉上白紙 乾脆別出現」):臉上不貼
+     任何貼圖、也不留空白白面 — 全場每一位觀眾(特1/
+     特2/看台)都有立體眼睛(扁球)+眉(細盒)貼在膚色
+     頭球表面,膚色加深,從台上回望不再是一片白紙臉;
+     特1再加鼻/嘴/眼鏡。眼睛眉毛各一組 instanced、
+     靜態矩陣只算一次,draw call 不變、效能不加負擔。 */
   var faceEyes=new THREE.InstancedMesh(
-    new THREE.SphereGeometry(0.0165,6,5),
-    new THREE.MeshBasicMaterial({color:0x1a1410}),
-    Math.max(1,floorAt.length*2));
-  var faceBlush=new THREE.InstancedMesh(
-    new THREE.SphereGeometry(0.021,6,5),
-    new THREE.MeshBasicMaterial({color:0xf2a0a8,transparent:true,opacity:0.8}),
-    Math.max(1,floorAt.length*2));
-  /* 觀眾臉再驚艷 (2026-12-28 user 核准建議):笑嘴+眉毛+
-     眼神光,特區近看/台上回望整片臉活起來;全 instanced
-     只多三個 draw call,手機不加負擔。 */
-  var faceMouth=new THREE.InstancedMesh(
-    new THREE.TorusGeometry(0.019,0.0045,5,12,Math.PI),
-    new THREE.MeshBasicMaterial({color:0x8a4a42}),
-    Math.max(1,floorAt.length));
+    new THREE.SphereGeometry(0.018,6,5),
+    new THREE.MeshLambertMaterial({color:0x20140c}),
+    Math.max(1,N*2));
   var faceBrows=new THREE.InstancedMesh(
-    new THREE.BoxGeometry(0.03,0.0055,0.006),
-    new THREE.MeshBasicMaterial({color:0x2a1c12}),
-    Math.max(1,floorAt.length*2));
-  var faceSparkle=new THREE.InstancedMesh(
-    new THREE.SphereGeometry(0.0055,5,4),
-    new THREE.MeshBasicMaterial({color:0xffffff}),
-    Math.max(1,floorAt.length*2));
+    new THREE.BoxGeometry(0.046,0.009,0.008),
+    new THREE.MeshLambertMaterial({color:0x2e1e12}),
+    Math.max(1,N*2));
+  var faceNoses=new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.014,6,5),std(),
+    Math.max(1,hiCount));
+  var faceMouths=new THREE.InstancedMesh(
+    new THREE.TorusGeometry(0.021,0.0045,5,10,Math.PI),
+    std(),Math.max(1,hiCount));
+  var lipCols=[0xc96a72,0xb8545e,0xd4838a,0xa84a54,
+               0xc25a62,0xd98a7a,0x9c5a52,0xba6068];
   var faceGlasses=new THREE.InstancedMesh(
     new THREE.TorusGeometry(0.034,0.006,5,14),
     new THREE.MeshBasicMaterial({color:0x2a2e38}),
@@ -8269,7 +8274,6 @@ var waveSticks=function(){};
     new THREE.BoxGeometry(0.034,0.008,0.008),
     new THREE.MeshBasicMaterial({color:0x2a2e38}),
     Math.max(1,glassesSub.at.length));
-  var floorIndex={};floorAt.forEach(function(i,k){floorIndex[i]=k;});
   var floorCloth=[0x31456e,0xe6e0d2,0x7a3040,0x5c6e46,0xc9a24a,
     0xc98a9a,0x2e6e6a,0x9a92b8,0xf0ece2,0x26262c,0x8a5a3a,
     0x4a6e9e,0xb85c4a,0x6e7e8c,0x3e5c3a,0xd8b8c4,0x2e3a5c,
@@ -8279,7 +8283,6 @@ var waveSticks=function(){};
   var floorShoes=[0xe8e6e0,0x191b21,0x8a8f9a,0x2e3a5c,0x6e2f3c,0xb08a5c];
   var scarfCols=[0xc98a2b,0x9e3a4a,0x3a6e8c,0xe0d6c2,0x5c6e46,0xb85c8a];
   var bagCols=[0x3a2c20,0x1e1e24,0x7a4a2e,0x5c2e3a,0x2e3a4e,0x8a7a5c];
-  var printCols=[0xe8e2d4,0xf2c14e,0x7cc9ff,0xff9db0,0x9be15d,0xd8d3c8];
   /* sold out means every single person holds a blue heart stick —
      the star sea is the whole house, no dark gaps */
   var holders=AUDIENCE.map(function(s,i){return i;});
@@ -8412,6 +8415,14 @@ var waveSticks=function(){};
         0.76*sc,0.82*sc,0.86*sc,lean+headTilt,0);
     }
     hairM.setColorAt(i,col.set(hairCol));
+    /* 全場眼睛+眉毛:每一位觀眾的臉都有五官,不白紙 */
+    [-1,1].forEach(function(sd,k){
+      var fk=i*2+k;
+      place(faceEyes,fk,s,jx+sd*0.04*sc,s.y+0.815*sc,0.104*sc,
+        1.35*sc,0.8*sc,0.5*sc,lean+headTilt,0);
+      place(faceBrows,fk,s,jx+sd*0.041*sc,s.y+0.862*sc,0.1*sc,
+        sc,sc,sc,lean+headTilt-sd*0.14,0);
+    });
     /* 特1升級細節層 (只特1的人,椅子不動): local -Z
        is the back, which is what the 特區 / stage views
        mostly see */
@@ -8453,35 +8464,23 @@ var waveSticks=function(){};
           sc,sc,sc,strapDir*0.08,0);
         bags.setColorAt(strapSub.index[i],col.set(bagCol));
       }
-      if(printSub.index[i]!=null){
-        place(backPrints,printSub.index[i],s,jx,s.y+0.38*sc,-0.162,
-          sc,sc,sc,lean,0);
-        backPrints.setColorAt(printSub.index[i],col.set(
-          printCols[Math.floor(hash01(i*241)*printCols.length)])
-          .multiplyScalar(0.82));
-      }
-      /* 可愛臉:眼睛/腮紅貼在頭的 +Z 面,跟頭同傾角 */
-      var fk=floorIndex[i];
-      [-1,1].forEach(function(sd,k){
-        place(faceEyes,fk*2+k,s,jx+sd*0.04*sc,s.y+0.815*sc,0.105*sc,
-          sc,1.25*sc,0.5*sc,lean+headTilt,0);
-        place(faceBlush,fk*2+k,s,jx+sd*0.066*sc,s.y+0.758*sc,0.09*sc,
-          1.15*sc,0.7*sc,0.4*sc,lean+headTilt,0);
-        place(faceBrows,fk*2+k,s,jx+sd*0.041*sc,s.y+0.856*sc,0.1*sc,
-          sc,sc,sc,lean+headTilt+sd*0.16,0);
-        place(faceSparkle,fk*2+k,s,jx+(sd*0.04-0.006)*sc,
-          s.y+0.824*sc,0.117*sc,sc,sc,0.5*sc,lean+headTilt,0);
-      });
-      /* 笑嘴:半圓弧翻成下半圓 (tiltZ 加 PI),貼在臉正面 */
-      place(faceMouth,fk,s,jx,s.y+0.742*sc,0.102*sc,
+      /* 特1再加鼻/嘴/眼鏡(眼睛眉毛全場都有,見上) */
+      place(faceNoses,hiIndex[i],s,jx,s.y+0.765*sc,0.11*sc,
+        0.55*sc,0.85*sc,0.5*sc,lean+headTilt,0);
+      faceNoses.setColorAt(hiIndex[i],
+        col.set(skinCol).multiplyScalar(0.92));
+      /* 半環轉半圈才是微笑弧(開口朝上) */
+      place(faceMouths,hiIndex[i],s,jx,s.y+0.735*sc,0.1*sc,
         sc,sc,sc,lean+headTilt+Math.PI,0);
+      faceMouths.setColorAt(hiIndex[i],col.set(
+        lipCols[Math.floor(hash01(i*337+5)*lipCols.length)]));
       if(glassesSub.index[i]!=null){
         var gk=glassesSub.index[i];
         [-1,1].forEach(function(sd,k){
-          place(faceGlasses,gk*2+k,s,jx+sd*0.04*sc,s.y+0.815*sc,0.112*sc,
+          place(faceGlasses,gk*2+k,s,jx+sd*0.04*sc,s.y+0.815*sc,0.118*sc,
             sc,sc,sc,lean+headTilt,0);
         });
-        place(faceBridge,gk,s,jx,s.y+0.828*sc,0.112*sc,
+        place(faceBridge,gk,s,jx,s.y+0.828*sc,0.12*sc,
           sc,sc,sc,lean+headTilt,0);
       }
     }
@@ -8641,9 +8640,9 @@ var waveSticks=function(){};
   [torsos,shoulders,thighs,shins,shoes,restingArms,restingHands,
    forearms,knees,ears,hairBuns,
    necks,heads,hairM,arms,handles,collars,hearts,
-   ponytails,longHairPanels,collars2,straps,bags,backPrints,
-   faceEyes,faceBlush,faceGlasses,faceBridge,
-   faceMouth,faceBrows,faceSparkle
+   ponytails,longHairPanels,collars2,straps,bags,
+   faceEyes,faceBrows,faceNoses,faceMouths,
+   faceGlasses,faceBridge
   ].forEach(function(m){
     m.instanceMatrix.needsUpdate=true;
     if(m.instanceColor)m.instanceColor.needsUpdate=true;
@@ -10332,7 +10331,7 @@ window.__stageVideoOn=false;
 /* 播影片時人跟裝備下降 (2026-12-28 user「升降不是開
    蓋子」): nobody vanishes — the lift lowers the singer
    through the slot in the FIXED deck and the people/gear
-   groups (band, gear, front gear, security + barricade)
+   groups (band, gear, front gear)
    sink with him (~2.2s, smoothstep); deck, tiers, truss,
    supports and beams stay put and only go dark (liftStay)
    — a sinking deck / plunging truss read as a lid opening.
@@ -10440,7 +10439,7 @@ function applySingerLift(){
   singerLiftColumnMat.opacity=liftFadeIn;
   singer.visible=singerLift<1; /* 降到底休息;升回第一格就出現 */
   /* 人跟裝備一起沉進地板休息 (2026-12-28 user):樂隊/
-     裝備/前緣燈具音箱/台前保全護欄直直下降到地板下,
+     裝備/前緣燈具音箱直直下降到地板下,
      降到底關掉,升回第一格打開。舞台地板/階梯台/桁架/
      支柱/光束(liftStay)不動,只暗燈—地板沉下去、
      桁架掉下來就是開蓋子的感覺。只留左中右三螢幕亮。 */
@@ -10741,101 +10740,11 @@ var realBlackKit=mat(0x141519,0.72,0.18);
     box(0.62,0.025,0.07,mat(0xf2c14e,0.6,0.1),0,0.095,1.1-cr*0.36,inn);
   }
 
-  /* --- front-of-stage barricade (moat barrier): steel
-     frame + vertical bars + feet, centre gate gap kept
-     clear of the aisle sightline; security silhouettes
-     facing the house, dim like the audience --- */
-  var pitGroup=stageLiftGroup(inn); /* 台前保全+護欄:播影片一起下降 */
-  var bars=realTubeBatch(pitGroup,realSteel,6);
-  [-1,1].forEach(function(s){
-    var x0=s*0.85,x1=s*11.4,z=-16.35;
-    bars.add(x0,1.08,z,x1,1.08,z,0.04);
-    bars.add(x0,0.55,z,x1,0.55,z,0.028);
-    for(var bx=Math.min(x0,x1);bx<=Math.max(x0,x1);bx+=0.42)
-      bars.add(bx,0.06,z,bx,1.08,z,0.021);
-    for(var fx=Math.min(x0,x1)+0.4;fx<Math.max(x0,x1);fx+=2.1){
-      box(0.16,0.07,0.95,realDarkMetal,fx,0.035,z+0.18,pitGroup);
-      bars.add(fx,0.05,z+0.62,fx,0.72,z,0.026);
-    }
-  });
-  bars.build();
-  [-8.6,-4.3,4.3,8.6].forEach(function(x,i){
-    var sec=new THREE.Group();sec.position.set(x,0,-16.85);pitGroup.add(sec);
-    var clothM=mat(0x1a1e28,0.92,0);
-    [-0.1,0.1].forEach(function(lx){
-      cyl(0.07,0.055,0.82,clothM,lx,0.41,0,sec,7);
-      box(0.11,0.07,0.27,realBlackKit,lx,0.035,0.05,sec);
-    });
-    var torso=new THREE.Mesh(makeTorsoGeo(),clothM);
-    torso.position.y=1.16;torso.scale.set(1.06,1.02,0.64);sec.add(torso);
-    var head=new THREE.Mesh(new THREE.SphereGeometry(0.12,10,8),
-      mat(0x9a7860,0.85,0));
-    head.position.y=1.68;head.scale.set(0.78,1,0.86);sec.add(head);
-    var hair=new THREE.Mesh(new THREE.SphereGeometry(0.125,10,8),
-      mat(0x14100c,0.95,0));
-    hair.position.set(0,1.725,0.025);hair.scale.set(0.8,0.9,0.88);sec.add(hair);
-    /* hi-vis chest band, muted so it never outshines the stage */
-    box(0.34,0.09,0.02,mat(0x8a9455,0.7,0,
-      {emissive:0x3d4420,emissiveIntensity:0.5}),0,1.32,0.145,sec);
-    [-0.26,0.26].forEach(function(ax){
-      var arm=cyl(0.045,0.038,0.58,clothM,ax,1.12,0.02,sec,7);
-      arm.rotation.z=ax<0?-0.14:0.14;
-    });
-  });
-
-  /* --- phone screens in the house: a sparse subset held
-     up filming, dim blue-white, screens facing their
-     holders (toward the camera side of each seat) --- */
-  (function(){
-    var at=AUDIENCE.map(function(s,i){return i;})
-      .filter(function(i){return hash01(i*337+11)<0.055;});
-    var phones=new THREE.InstancedMesh(
-      new THREE.PlaneGeometry(0.15,0.26),
-      new THREE.MeshBasicMaterial({toneMapped:false,
-        side:THREE.DoubleSide}),Math.max(1,at.length));
-    var d=new THREE.Object3D(),col=new THREE.Color();
-    at.forEach(function(i,k){
-      var s=AUDIENCE[i];
-      var th=Math.atan2(s.z+2,s.x);
-      var fx=s.floor?0:-Math.cos(th)*0.34;
-      var fz=s.floor?-0.34:-Math.sin(th)*0.34;
-      d.position.set(s.x+fx+(hash01(i*13)-0.5)*0.16,
-        s.y+1.02+hash01(i*17)*0.14,s.z+fz);
-      d.rotation.set(-0.14,s.floor?0:Math.PI/2-th,
-        (hash01(i*19)-0.5)*0.3);
-      d.scale.set(1,1,1);d.updateMatrix();
-      phones.setMatrixAt(k,d.matrix);
-      phones.setColorAt(k,col.setHSL(0.58,0.32,
-        0.52+hash01(i*23)*0.26));
-    });
-    phones.instanceMatrix.needsUpdate=true;
-    if(phones.instanceColor)phones.instanceColor.needsUpdate=true;
-    phones.frustumCulled=false;inn.add(phones);
-  })();
-
-  /* --- seat-number plates on a subset of stand seat
-     backs, facing outward (readable when walking past) --- */
-  (function(){
-    var at=AUDIENCE.map(function(s,i){return i;})
-      .filter(function(i){
-        return !AUDIENCE[i].floor&&hash01(i*401+7)<0.3;});
-    var plates=new THREE.InstancedMesh(
-      new THREE.PlaneGeometry(0.17,0.1),
-      new THREE.MeshBasicMaterial({color:0xcfd8e8,
-        toneMapped:false,side:THREE.DoubleSide}),
-      Math.max(1,at.length));
-    var d=new THREE.Object3D();
-    at.forEach(function(i,k){
-      var s=AUDIENCE[i],th=Math.atan2(s.z+2,s.x);
-      d.position.set(s.x+Math.cos(th)*0.385,s.y+0.52,
-        s.z+Math.sin(th)*0.385);
-      d.rotation.set(-0.1,Math.PI/2-th,0);
-      d.scale.set(1,1,1);d.updateMatrix();
-      plates.setMatrixAt(k,d.matrix);
-    });
-    plates.instanceMatrix.needsUpdate=true;
-    plates.frustumCulled=false;inn.add(plates);
-  })();
+  /* 白紙別出現 (2026-12-29 user:「觀眾如果臉上白紙
+     乾脆別出現」):場內觀眾頭邊那塊空白淡色手機面、
+     座位背的空白座號牌全部拿掉 — 沒貼圖的淡色平面
+     貼在頭邊/椅背,看起來就是白紙。觀眾本人、愛心
+     手燈、燈海照舊,只是白紙不再出現。 */
 
   /* --- LED ribbon board around the bowl + acoustic
      slat band above it + EXIT signs over the vomitories.
@@ -11700,7 +11609,20 @@ function updateConfetti(dt,t){
       reduced?p.tilt:t*p.spin+p.tilt,
       p.phase+Math.sin(t*0.9+p.phase)*0.8,
       reduced?p.phase:t*p.spin*0.7+p.phase);
-    confettiDummy.scale.setScalar(p.size*(p.gold?1.35:1));
+    /* 貼圖框修復 (2026-12-29 user 附圖:特區座位前一塊
+       大面積空白淡藍框):一片紙花飄到鏡頭正前方
+       0.3m 內,0.2m 的平面就填滿半個畫面,看起來像
+       貼圖跑出來。靠近鏡頭的紙花依距離縮小,0.55m
+       內完全不畫,1.5m 外恢復原大小 — 紙花照落,
+       只是不再貼臉擋畫面。 */
+    var camDx=confettiDummy.position.x-camera.position.x,
+      camDy=confettiDummy.position.y-camera.position.y,
+      camDz=confettiDummy.position.z-camera.position.z,
+      camDist=Math.sqrt(camDx*camDx+camDy*camDy+camDz*camDz),
+      nearFade=camDist>=1.5?1
+        :Math.max(0,(camDist-0.55)/0.95);
+    confettiDummy.scale.setScalar(
+      p.size*(p.gold?1.35:1)*nearFade*nearFade);
     confettiDummy.updateMatrix();
     confettiMesh.setMatrixAt(i,confettiDummy.matrix);
   }
@@ -11941,6 +11863,11 @@ setProgress(96,'最後調整…');await tick();
 var mode='outside';           /* outside | entering | inside */
 var orbitA=0.34,orbitEl=0.44,orbitR=88,orbitDrag=false,orbitIdle=0;
 var player={x:0,z:26.5,floorY:0,yaw:0,pitch:-0.02}; /* yaw 0 = facing -Z (stage) */
+/* 視角定位 (2026-12-29 user:「座位改視角」):從視角圖
+   選的座位視角,左上位置名稱要留著(特1 4排22號/
+   特2 25排),不要被下面走動分區標籤洗成「舞台前」;
+   走離座位超過一小段就放掉,回到分區標籤。 */
+var seatViewHold=null;
 var keys={},joyVec={x:0,y:0};
 var doorOpen=0,doorTarget=0,houseOn=false,room='lobby';
 var enterT=0,enterFrom=null;
@@ -12128,6 +12055,7 @@ function faceStage(){
   player.pitch=-0.12;
 }
 function goRoom(name){
+  seatViewHold=null;
   if(name==='stick')name='stall'; /* 手燈展示台拿掉
      (2026-12-28): old stick view lands on the 典藏櫃 */
   camera.fov=(name==='stall'||name==='album')
@@ -12281,7 +12209,7 @@ function goSeatView(zone){
       ?'二樓看台 · 按 ▶'
       :(zone==='floor1'
         ?'特1 4排22號 · 按 ▶'
-        :'示意座位 · 按 ▶');
+        :'示意視角 · 按 ▶');
     return;
   }
   if(zone==='floor1'){/* 特1 4排22號 (2026-12-28 user:
@@ -12296,10 +12224,12 @@ function goSeatView(zone){
        的歌手。特2照舊中段25排中間,不跟著改。 */
     goRoom('floor');
     player.x=-5.1;player.z=-12.5;player.floorY=0;
-    faceStage();player.pitch=0.09;
+    faceStage();player.pitch=0.15; /* 座位視角:抬頭對準舞台中央的歌手,前排觀眾只在畫面下緣 */
     setLoc('特1 4排22號（示意）');
+    seatViewHold={x:player.x,z:player.z,label:'特1 4排22號（示意）'};
     setHint('<b>特1 4排22號</b> · 舞台右手邊，按 ▶');}
-  else if(zone==='floor'){goRoom('floor');setLoc('特2中段25排中間（示意）');}
+  else if(zone==='floor'){goRoom('floor');setLoc('特2中段25排中間（示意）');
+    seatViewHold={x:player.x,z:player.z,label:'特2中段25排中間（示意）'};}
   else if(zone==='stage'){goRoom('stage');setLoc('台上回望台下（示意）');}
   else if(zone==='right'){goRoom('stands');setLoc('右看台（示意）');
     setHint('<b>右看台</b> · 拖曳環顧，按 ▶');}
@@ -12453,7 +12383,7 @@ function tryMove(nx,nz){
   }else{     /* arena ellipse + stage block */
     var ex=nx/25.5,ez=(nz+2)/21.5;
     if(ex*ex+ez*ez>1)return false;
-    if(nz<-16.4&&Math.abs(nx)<12.4)return false;
+    if(nz<-16.0&&Math.abs(nx)<12.4)return false; /* 台前音箱/舞台前緣:不穿進去(中間沒有保全也沒有圍欄) */
   }
   player.x=nx;player.z=nz;return true;
 }
@@ -12503,11 +12433,20 @@ function updatePlayer(dt){
   camera.rotation.z=0;
   /* location label by zone (only when walking, not right after teleport) */
   if(player.floorY===0){
-    var zone=player.z>18?(room==='album'?'歷年專輯牆':room==='stall'?'應援物典藏櫃':
-        ((player.x>4.5&&player.z>19.8&&player.z<28.5)?'應援物典藏櫃':
-        (player.x<-4.5&&player.z>19.8&&player.z<28.5)?'歷年專輯牆':'大廳'))
-      :(player.z<6?'舞台前（特區）':'場館內');
-    if(locName.textContent!==zone&&room!=='stands')setLoc(zone);
+    if(seatViewHold){
+      var svDx=player.x-seatViewHold.x,svDz=player.z-seatViewHold.z;
+      if(svDx*svDx+svDz*svDz<0.36){
+        if(locName.textContent!==seatViewHold.label)
+          setLoc(seatViewHold.label);
+      }else seatViewHold=null; /* 走離座位,回到分區標籤 */
+    }
+    if(!seatViewHold){
+      var zone=player.z>18?(room==='album'?'歷年專輯牆':room==='stall'?'應援物典藏櫃':
+          ((player.x>4.5&&player.z>19.8&&player.z<28.5)?'應援物典藏櫃':
+          (player.x<-4.5&&player.z>19.8&&player.z<28.5)?'歷年專輯牆':'大廳'))
+        :(player.z<6?'舞台前（特區）':'場館內');
+      if(locName.textContent!==zone&&room!=='stands')setLoc(zone);
+    }
   }
 }
 
@@ -14775,7 +14714,7 @@ document.addEventListener('scroll',function(e){
 <div id="floorGuide" role="dialog" aria-modal="true" aria-labelledby="floorTitle">
  <div id="floorCard">
   <div id="floorHead">
-    <h2 id="floorTitle">樓層導覽<small>金線＝入口 → 示意座位</small></h2>
+    <h2 id="floorTitle">樓層導覽<small>金線＝入口 → 示意視角</small></h2>
     <button id="floorClose" type="button" aria-label="關閉樓層導覽">✕</button>
   </div>
   <div id="floorPlanWrap">
@@ -14856,7 +14795,7 @@ document.addEventListener('scroll',function(e){
       <text class="fgGold" x="200" y="315" text-anchor="middle">控台</text>
       <text class="fgSmall" x="200" y="340" text-anchor="middle">弧形看台</text>
       <rect x="128" y="336" width="144" height="40" rx="8" fill="#24366e" stroke="#ffd873" stroke-dasharray="5 4"/>
-      <text class="fgGold" x="200" y="361" text-anchor="middle">示意座位</text>
+      <text class="fgGold" x="200" y="361" text-anchor="middle">示意視角</text>
       <path d="M200,470 L200,382" fill="none" stroke="#f2c14e" stroke-width="3.5"
         stroke-dasharray="8 6" marker-end="url(#fgArrow)"/>
       <circle cx="200" cy="474" r="13" fill="#f2c14e"/>
@@ -14883,7 +14822,7 @@ document.addEventListener('scroll',function(e){
         stroke-dasharray="8 6" marker-end="url(#fgArrow)"/>
       <circle cx="200" cy="474" r="13" fill="#f2c14e"/>
       <text x="200" y="479" text-anchor="middle" font-size="13" font-weight="800" fill="#101a3a">4</text>
-      <text class="fgGold" x="222" y="478">示意座位</text>
+      <text class="fgGold" x="222" y="478">示意視角</text>
     </g>
   </svg>
   </div>
@@ -14906,7 +14845,7 @@ var caption=document.getElementById('floorCaption');
 var CAPTIONS={
   outside:'<b>1 入口</b>',
   lobby:'<b>2 大廳</b>',
-  inside:'<b>3 場內 → 4 示意座位</b>',
+  inside:'<b>3 場內 → 4 示意視角</b>',
   upper:'<b>二樓看台</b>'
 };
 function showFloor(name){
