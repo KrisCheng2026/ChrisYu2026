@@ -1977,6 +1977,7 @@
    2~4 次暴肥到 43.8MB;現在每份只嵌一次,畫面功能不變。
    註解裡也不要再寫素材路徑。 */
 var ASSET_SRC={
+  video1:'videos/xieqingshu.mp4',
   video2:'videos/822-kaohsiung.mp4',
   video3:'videos/411-tmc.mp4',
   singer:'assets/img/singer.webp',
@@ -2532,8 +2533,9 @@ function setProgress(pct,msg){
    填了連結且 published 打開才出現,跟 more... 同一條
    四種備援鏈;沒填/沒開就完全不顯示。 */
 var VIDEO_CATALOG=[
-  {id:'xieqingshu-video',label:'寫情書',published:false,
-   source:{kind:'pending',url:null},youtube:'https://youtu.be/fjrf1I2-f9s?si=RcrZ_fVdnBedTB3g',threads:'',
+  {id:'xieqingshu-video',label:'寫情書',published:true,
+   source:{kind:'file',url:ASSET_SRC.video1,duration:'5分00秒'},
+   youtube:'https://youtu.be/fjrf1I2-f9s?si=RcrZ_fVdnBedTB3g',threads:'',
    threadsEmbed:''},
   {id:'video-2',label:'822高雄巨蛋',
    source:{kind:'file',url:ASSET_SRC.video2,duration:'2分08秒'},
@@ -3568,9 +3570,12 @@ function applyBackendVideo(id,backendVideo,defaultLabel){
     return '';
   }
   var fileUrl=cleanUrl(data.url);
+  if(id==='xieqingshu-video'&&(!fileUrl||/\/xieqingshu\.mp4(?:[?#].*)?$/i.test(fileUrl))){
+    fileUrl=ASSET_SRC.video1;
+  }
   var oldFileUrl=videoHasFile(video)?video.source.url:'';
   video.source=fileUrl
-    ?{kind:'file',url:fileUrl,duration:''}
+    ?{kind:'file',url:fileUrl,duration:id==='xieqingshu-video'?'5分00秒':''}
     :{kind:'pending',url:null};
   video.youtube=cleanUrl(data.youtube);
   video.threads=cleanUrl(data.threads);
