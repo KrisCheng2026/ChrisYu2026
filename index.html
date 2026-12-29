@@ -15677,7 +15677,7 @@ var lastRoute=currentRoute();
 sendEvent('page_view',null,null);
 try{
   var hNow=(window.location&&window.location.hostname||'').toLowerCase();
-  var siteTag=(hNow.indexOf('github.io')!==-1)?'github':(hNow.indexOf('muse.ai')!==-1)?'muse':(hNow.replace(/[^a-z0-9_:\-]/g,'_').slice(0,48)||'other');
+  var siteTag=(hNow.indexOf('pages.dev')!==-1)?'cloudflare':(hNow.indexOf('github.io')!==-1)?'github':(hNow.indexOf('muse.ai')!==-1)?'muse':(hNow.replace(/[^a-z0-9_:\-]/g,'_').slice(0,48)||'other');
   sendEvent('site_source',siteTag,null);
   var usp=new URLSearchParams(window.location.search||'');
   var utmRaw=usp.get('utm_source')||usp.get('src')||'';
