@@ -15683,6 +15683,7 @@ window.__venueTrackPhoto = function(room) {
 /* ---- page_view + site_source + utm_source + route_change ---- */
 var lastRoute=currentRoute();
 sendEvent('page_view',null,null);
+var utmTag='';
 try{
   var hNow=(window.location&&window.location.hostname||'').toLowerCase();
   var siteTag=(hNow.indexOf('github.io')!==-1)?'github':(hNow.indexOf('pages.dev')!==-1)?'cfpages':(hNow.indexOf('muse.ai')!==-1)?'muse':(hNow.replace(/[^a-z0-9_:\-]/g,'_').slice(0,48)||'other');
@@ -15693,8 +15694,9 @@ try{
     var hsp=new URLSearchParams(window.location.hash.replace(/^#/, ''));
     utmRaw=hsp.get('utm_source')||hsp.get('src')||'';
   }
-  var utmClean=String(utmRaw).trim().toLowerCase().replace(/[^a-z0-9_:\-]/g,'_').replace(/^[^a-z0-9]+/,'').slice(0,48);
-  if(utmClean)sendEvent('utm_source',utmClean,null);
+  var utmClean=String(utmRaw).trim().toLowerCase().replace(/[\s\u0000-\u001f/\\?#&="'<>`]+/g,'_').replace(/^_+|_+$/g,'').slice(0,48);
+  utmTag=utmClean;
+  if(utmTag)sendEvent('utm_source',utmTag,null);
 }catch(e){/* silent */}
 
 /* ---- touch support + which app opened the venue ----
@@ -15786,7 +15788,7 @@ function openAppKind(){
   return {app:'unknown',via:'ua'};
 }
 try{
-  var openApp=openAppKind();
+  var openApp=utmTag?{app:utmTag,via:'utm'}:openAppKind();
   sendEvent('open_app',openApp.app,openApp.via);
 }catch(e){/* silent */}
 function noteRoute(){
