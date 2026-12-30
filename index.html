@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
+<link rel="preload" as="image" href="assets/img/stage-scene-1.jpg">
+<link rel="preload" as="image" href="assets/img/stage-scene-2.jpg">
+<link rel="preload" as="image" href="assets/img/stage-scene-3.jpg">
+<link rel="preload" as="image" href="assets/img/stage-scene-4.jpg">
+<link rel="preload" as="image" href="assets/img/stage-scene-5.jpg">
 <title>敵不過想念-游鴻明</title>
 <meta name="description" content="敵不過想念-游鴻明">
 <meta property="og:title" content="敵不過想念-游鴻明">
@@ -2792,7 +2797,12 @@ var ASSET_SRC={
   cardMachine:'assets/models/card-machine.glb',
   cardPink:'assets/img/card-pink.webp',
   cardBlue:'assets/img/card-blue.webp',
-  hiddenSprite:'assets/img/hidden-sprite.webp'
+  hiddenSprite:'assets/img/hidden-sprite.webp',
+  stageScene1:'assets/img/stage-scene-1.jpg',
+  stageScene2:'assets/img/stage-scene-2.jpg',
+  stageScene3:'assets/img/stage-scene-3.jpg',
+  stageScene4:'assets/img/stage-scene-4.jpg',
+  stageScene5:'assets/img/stage-scene-5.jpg'
 };
 /* 精修 15 (2026-12-25): 進場標題逐字浮現 — Anime.js v5.1.0
    pinned local copy (classic-script wrap;
@@ -10319,7 +10329,7 @@ var stageWarmGlowMat=videoDarkMat(warmGlowMat.clone());
 var stageEdgeGlowMat=videoDarkMat(edgeGlowMat.clone());
 var stageConeMat=videoDarkMat(coneMat.clone());
 var screenTex=makeScreenTexture('敵不過想念','我們終於在此相聚');
-var screenMat=new THREE.MeshBasicMaterial({map:screenTex});
+var screenMat=new THREE.MeshBasicMaterial({map:screenTex,toneMapped:false}); /* 背景不黑:中央螢幕不被色調壓暗 */
 var screen=new THREE.Mesh(new THREE.PlaneGeometry(20,9.2),screenMat);
 screen.position.set(0,6.7,-25.6);inn.add(screen);
 box(20.7,9.9,0.4,mat(0x0c0a08,0.7,0.3),0,6.7,-25.9,inn);
@@ -10341,7 +10351,7 @@ var ledTex=(function(){
    LED 像素格紋蓋在影片上會吃清晰度又起摩爾紋,播片時
    淡到 0.15,影片本身跳出來;關掉慢慢回 0.5,螢幕質感
    照舊。frame loop 裡 lerp,不跳變。 */
-var ledGridMats=[],ledGridOpacity=0.5,ledGridTarget=0.5;
+var ledGridMats=[],ledGridOpacity=0.2,ledGridTarget=0.2; /* 背景不黑:格紋壓淡,不再蓋暗整片 */
 function ledOverlay(w,h){
   var mat=new THREE.MeshBasicMaterial({map:ledTex,transparent:true,
     opacity:ledGridOpacity,depthWrite:false});
@@ -12739,10 +12749,27 @@ var stageMorphOn=true;
 (function(){
   var keys=['stageScene1','stageScene2','stageScene3',
     'stageScene4','stageScene5'];
-  var texs=keys.map(function(k){
-    var t=new THREE.TextureLoader().load(ASSET_SRC[k]);
+  /* 背景黑修 (2026-12-30 user:私人版還是黑的一樣):
+     五景圖還沒載好/載不到時,中央螢幕先用程式畫的
+     金放射背幕(backdropTex)頂著,絕不整片黑;圖載好
+     才換上,載失敗就一直用金背幕。以前一開場就把
+     未載入的貼圖貼上牆,手機上圖慢/404就是黑牆。 */
+  var texReady=[false,false,false,false,false];
+  var texs=keys.map(function(k,ti){
+    var t=new THREE.TextureLoader().load(ASSET_SRC[k],
+      function(){
+        texReady[ti]=true;
+        if(idx===ti&&fadeT<0)showScene(ti);
+      },undefined,function(){
+        texReady[ti]=false;
+        if(idx===ti&&fadeT<0)showScene(ti);
+      });
     t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
   });
+  function sceneTex(i){
+    return texReady[i]?texs[i]
+      :actualStageGroup.userData.backdropTex;
+  }
   /* 每景的代表色:左右大螢幕跟著染這個色 */
   var tints=[0xffab4a,0xdfe6f2,0xe06a3c,0x37a8ff,0xff8a2e]
     .map(function(c){return new THREE.Color(c);});
@@ -12760,11 +12787,11 @@ var stageMorphOn=true;
   inn.add(morphPlane);
   function showScene(i){
     idx=((i%5)+5)%5;nextIdx=idx;fadeT=-1;holdT=0;
-    window.__stageSceneTex=texs[idx];
+    window.__stageSceneTex=sceneTex(idx);
     curTint.copy(tints[idx]);
     morphPlane.visible=false;morphMat.opacity=0;
     if(actualStageOn){
-      screenMat.map=texs[idx];screenMat.needsUpdate=true;
+      screenMat.map=sceneTex(idx);screenMat.needsUpdate=true;
     }
   }
   window.__stageSceneShow=showScene;
@@ -12782,7 +12809,7 @@ var stageMorphOn=true;
         holdT+=dt;
         if(holdT>=HOLD){
           nextIdx=(idx+1)%5;fadeT=0;
-          morphMat.map=texs[nextIdx];morphMat.needsUpdate=true;
+          morphMat.map=sceneTex(nextIdx);morphMat.needsUpdate=true;
           morphPlane.visible=true;
         }
       }else{
@@ -12821,7 +12848,7 @@ var stageMorphOn=true;
   window.__stageMorphState=function(){
     return {on:stageMorphOn,idx:idx,nextIdx:nextIdx,
       fading:fadeT>=0,tint:'#'+curTint.getHexString(),
-      planeVisible:morphPlane.visible,
+      planeVisible:morphPlane.visible,ready:texReady.slice(),
       scenes:keys.length,perSceneMs:(HOLD+FADE)*1000};
   };
 })();
@@ -12905,11 +12932,11 @@ function playStageEntrance(){
     return;
   finishStageEntrance();
   stageEntrance.active=true;stageEntrance.t=0;
-  stageEntrance.screens=[0.06,0.06,0.06,0.06,0.06];
+  stageEntrance.screens=[0.35,0.35,0.35,0.35,0.35]; /* 背景不黑:登場壓暗下限0.35 */
   stageEntrance.beam=0.04;stageEntrance.ring=0;
   stageEntrance.singer=0;
   entranceScreenMats().forEach(function(m){
-    if(m)m.color.setRGB(0.06,0.06,0.06);});
+    if(m)m.color.setRGB(0.35,0.35,0.35);});
   beams.forEach(function(b){ /* 光束先壓暗,掃過那步才亮 */
     var m=b.mesh.material;
     if(m.uniforms&&m.uniforms.uIntensity)
@@ -12949,7 +12976,7 @@ function updateStageEntrance(dt){
   /* 3 五螢幕逐塊亮:左外→左內→中→右內→右外 */
   var mats=entranceScreenMats();
   for(var i=0;i<5;i++){
-    var f=0.06+0.94*entranceSmooth(
+    var f=0.35+0.65*entranceSmooth(
       1.15+i*0.24,1.55+i*0.24,t);
     stageEntrance.screens[i]=f;
     if(mats[i])mats[i].color.setRGB(f,f,f);
@@ -13473,13 +13500,13 @@ window.__stageVideoScreen={
       if(stageVideoPrev.glb5!=null&&window.__glb5StageObj)
         window.__glb5StageObj.visible=stageVideoPrev.glb5;
     }
-    if(stageVideoOn){
-      stageDimTarget=0; /* 燈光回來 */
-      if(reduced){stageDim=0;applyStageDim();}
-    }
+    /* 背景黑修:不管 show 有沒有完整跑完,hide 一律
+       把暗燈目標歸零,stageDim 不准卡在1讓背景黑著 */
+    stageDimTarget=0; /* 燈光回來 */
+    if(reduced&&stageDim!==0){stageDim=0;applyStageDim();}
     stickDownTarget=0; /* 手燈舉回來繼續揮 */
     if(reduced)stickDown=0;
-    ledGridTarget=0.5; /* 格紋回來,螢幕質感照舊 */
+    ledGridTarget=0.2; /* 格紋回來但壓淡,背景不黑 */
     videoClarityRestore();
     stageVideoOn=false;window.__stageVideoOn=false;
     stageVideoPrev=null;
@@ -14660,7 +14687,7 @@ function updateLighting(dt,t){
     *(stageView?0.18:1); /* 暗燈後只剩螢幕微光 */
   /* 字過曝修: this per-frame ledBase used to re-apply the
      1.32x playing boost over applyLights — keep both in step */
-  var ledBase=(houseOn?0.68:0.8) /* 舞台暗一點 */
+  var ledBase=(houseOn?0.72:0.92) /* 背景不黑:中央螢幕亮度下限拉回 */
     *(playbackState==='playing'&&!videoHasFile(currentVideo())?1.08:1)
     *(1-stageDim*0.92)*(1+0.05*beat)
     *stageEntrance.screens[2]; /* 登場五螢幕逐塊亮:中間那塊 */
