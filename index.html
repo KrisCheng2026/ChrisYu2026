@@ -4253,9 +4253,15 @@ function openVideoOverlay(video,chip,opts){
   videoMiniCancel();setVideoMini(false);
   stageVideoMode=canStage;stageVideoEnded=false;
   overlayEl.classList.toggle('stageMode',canStage);
-  if(canStage&&window.__stageVideoScreen)
-    window.__stageVideoScreen.show(overlayVideoEl); /* 人先下降休息 */
-  else if(window.__stageVideoScreen)window.__stageVideoScreen.hide();
+  /* 背景只在真的播起來才消失 (2026-12-30 user:「上版
+     背景不見了,舞台中央大螢幕整片黑掉。沒播影片時
+     燈光秀正常顯示,只有影片真的播起來才消失,播不
+     起來暫停結束關閉後還原」):按下播放/下載中/等點
+     播放都還沒播,中央大螢幕留燈光秀、歌手不下降、
+     不暗燈;playing 事件到了才 show 上牆 (見下方
+     playing 處理)。換片時上一支的黑底也先還原,新片
+     真的播起來才再蓋。 */
+  if(window.__stageVideoScreen)window.__stageVideoScreen.hide();
   syncStageToggle();syncStageProgress();
   var token=++overlayLoadToken;
   overlayOpen=true;overlayVideoId=video.id;
@@ -4288,8 +4294,7 @@ function openVideoOverlay(video,chip,opts){
     setOverlayStatus('大螢幕播放 · 開始播放…');
     overlayVideoEl.src=url;
     overlayVideoEl.load();
-    if(stageVideoMode&&window.__stageVideoScreen)
-      window.__stageVideoScreen.show(overlayVideoEl);
+    /* 還沒真的播:不上牆、不蓋燈光秀,playing 到了才 show */
     chainArmAdvanceWatch(token,video);
     overlayPlayAttempt(token,video);
   }).catch(function(){
@@ -4413,6 +4418,11 @@ if(overlayVideoEl){
   });
   overlayVideoEl.addEventListener('playing',function(){
     if(!overlayOpen||chainStep!==1)return;
+    /* 真的播起來了才上大螢幕 (2026-12-30 user):這一刻
+       燈光秀才消失、黑底+左中右三影片蓋上、暗燈、歌手
+       下降休息;此前下載/等點播放中央都是燈光秀。 */
+    if(stageVideoMode&&window.__stageVideoScreen)
+      window.__stageVideoScreen.show(overlayVideoEl);
     setOverlayStatus('大螢幕播放 · 播放中'); /* 文字少一點 (2026-12-28 user) */
     /* 播放時提示沒有舞台變換 (2026-12-30 user):真的播
        起來才提示,一支影片一次,暫停再播不重複吵 */
@@ -4431,6 +4441,11 @@ if(overlayVideoEl){
   overlayVideoEl.addEventListener('pause',function(){
     if(!overlayOpen||chainStep!==1||overlayVideoEl.ended)return;
     chainUserPaused=true; /* viewer pause: watchdog stands down */
+    /* 暫停還原 (2026-12-30 user):沒在播了,中央大螢幕
+       燈光秀回來、燈光回來、歌手升回台上;控制條留著,
+       再按播放真的播起來才再上牆。 */
+    if(stageVideoMode&&window.__stageVideoScreen)
+      window.__stageVideoScreen.hide();
     setOverlayStatus('大螢幕播放 · 已暫停');
     syncStageToggle();
     /* 暫停展開回來:狀態與備援鈕看得見,文字先不搶畫面 */
@@ -4462,8 +4477,7 @@ if(stageToggleEl)stageToggleEl.addEventListener('click',function(){
   if(!overlayOpen||chainStep!==1||!overlayVideoEl)return;
   if(stageVideoEnded||overlayVideoEl.ended){
     stageVideoEnded=false;
-    if(stageVideoMode&&window.__stageVideoScreen)
-      window.__stageVideoScreen.show(overlayVideoEl); /* 重播:人再下降休息 */
+    /* 重播也一樣:真的播起來 (playing) 才上牆,不先黑掉 */
     try{overlayVideoEl.currentTime=0;}catch(e){}
     chainUserPaused=false;chainAwaitingTap=false;
     chainArmAdvanceWatch(overlayLoadToken,currentVideo());
@@ -7544,8 +7558,9 @@ window.addEventListener('resize',function(){if(fallbackShown)drawFallback();});
   var b=document.getElementById('stageMorphBtn');
   if(!b)return;
   b.addEventListener('click',function(){
-    if(document.body.classList.contains('video-open')
-       ||document.body.classList.contains('video-playing')
+    /* 只有真的在播才擋 (2026-12-30 user):下載中/暫停/
+       播不起來時燈光秀照常顯示,鈕照常能開關變換 */
+    if(document.body.classList.contains('video-playing')
        ||window.__stageVideoOn){
       if(typeof window.__venueToast==='function')
         window.__venueToast('播放中 · 沒有舞台變換');
@@ -12715,9 +12730,11 @@ applyActualStage(true);
    左右大螢幕是中性灰階
    放射底圖,染色跟著中央那景的顏色一起換 (特寫
    裡的游不染色,水藍西裝照舊)。場內「舞台變換」鈕開/
-   關:關掉停在目前一景不換。播影片時燈光秀層消失、
-   不換景,鈕也消失 (body.video-playing CSS),播完回來
-   從原地繼續。載入失敗就留原本金放射背幕。 */
+   關:關掉停在目前一景不換。只有影片真的播起來
+   (playing)燈光秀才消失不換景;下載中/播不起來/
+   暫停/結束/關閉都照常顯示換景 (2026-12-30 user:
+   中央整片黑掉修),回來從原地繼續。載入失敗就留
+   原本金放射背幕。 */
 var stageMorphOn=true;
 (function(){
   var keys=['stageScene1','stageScene2','stageScene3',
@@ -12771,6 +12788,7 @@ var stageMorphOn=true;
       }else{
         fadeT+=dt;
         var f=smooth(fadeT/FADE);
+        morphPlane.visible=true; /* 播影片蓋住又還原後,溶景層回來不缺層 */
         morphMat.opacity=f;
         curTint.copy(tints[idx]).lerp(tints[nextIdx],f);
         if(fadeT>=FADE)showScene(nextIdx);
@@ -13133,10 +13151,13 @@ window.__songIntroState=window.__lyricState=function(){
    (2026-12-28 user:「是舞台上全部的東西喔 因為要讓觀眾
    看影片」) — singer, band, gear, deck, tiers, truss,
    line-array, supports, beams (stageLiftGroups); only the
-   three screens stay up. Closing, ending, pausing is
-   NOT an exit (paused frame stays up in the dark), and
-   falling back to step 2/3/4 restores lights, rings and
-   singer exactly as they were. Video colour stays
+   three screens stay up. This show() is only called once
+   the video is truly playing (playing event, 2026-12-30
+   user:沒播時燈光秀正常顯示,真的播起來才消失);
+   pausing, ending, closing, failing to play, or falling
+   back to step 2/3/4 all hide() and restore lights,
+   rings, singer and the light show exactly as they were.
+   Video colour stays
    toneMapped:false, same rule as the water-blue suit.
 ============================================================ */
 var stageVideoOn=false,stageVideoMesh=null,stageVideoTex=null;
@@ -17095,14 +17116,41 @@ function randomSessionId(){
     +Math.random().toString(36).slice(2,12)
     +Math.random().toString(36).slice(2,8);
 }
+var SOURCE_KEY='krisyu-visit-source-v1';
+function visitSourceTag(){
+  try{
+    var usp=new URLSearchParams(window.location.search||'');
+    var raw=usp.get('utm_source')||usp.get('src')||'';
+    if(!raw&&window.location.hash){
+      var hsp=new URLSearchParams(window.location.hash.replace(/^#/,''));
+      raw=hsp.get('utm_source')||hsp.get('src')||'';
+    }
+    var clean=String(raw).trim().toLowerCase()
+      .replace(/[\s\u0000-\u001f/\\?#&="'<>`]+/g,'_')
+      .replace(/^_+|_+$/g,'').slice(0,48);
+    return clean||null;
+  }catch(e){return null;}
+}
+function visitPageVersion(){
+  try{
+    var h=(window.location&&window.location.hostname||'').toLowerCase();
+    if(h.indexOf('pages.dev')!==-1)return 'cloudflare';
+    if(h.indexOf('github.io')!==-1)return 'github';
+    if(h.indexOf('muse.ai')!==-1)return 'muse';
+    return h.replace(/[^a-z0-9_:\-]/g,'_').slice(0,48)||'other';
+  }catch(e){return 'other';}
+}
+var visitSource=visitSourceTag();
+var prevSource=storageGet('sessionStorage',SOURCE_KEY)||'';
 var sessionId=storageGet('sessionStorage',SESSION_KEY);
 var sessionStart=parseInt(
   storageGet('sessionStorage',SESSION_START_KEY),10);
-if(!sessionId){
+if(!sessionId||(visitSource&&visitSource!==prevSource)){
   sessionId=randomSessionId();
   storageSet('sessionStorage',SESSION_KEY,sessionId);
   sessionStart=Date.now();
   storageSet('sessionStorage',SESSION_START_KEY,String(sessionStart));
+  if(visitSource)storageSet('sessionStorage',SOURCE_KEY,visitSource);
 }
 if(!sessionStart||isNaN(sessionStart)){
   sessionStart=Date.now();
@@ -17312,6 +17360,8 @@ if(!openConfirmed){
     screen:screenSize(),
     language:languageTag(),
     connection:connectionKind(),
+    source:visitSource,
+    page_version:visitPageVersion(),
     /* backend caps: visit_count 1-10000,
        days_since_last 0-3650 */
     visit_count:Math.min(10000,Math.max(1,openVisitCount)),
@@ -17620,9 +17670,10 @@ window.__venueTrackPhoto = function(room) {
 /* ---- page_view + site_source + utm_source + route_change ---- */
 var lastRoute=currentRoute();
 sendEvent('page_view',null,null);
+var utmTag='';
 try{
   var hNow=(window.location&&window.location.hostname||'').toLowerCase();
-  var siteTag=(hNow.indexOf('github.io')!==-1)?'github':(hNow.indexOf('pages.dev')!==-1)?'cfpages':(hNow.indexOf('muse.ai')!==-1)?'muse':(hNow.replace(/[^a-z0-9_:\-]/g,'_').slice(0,48)||'other');
+  var siteTag=(hNow.indexOf('pages.dev')!==-1)?'cloudflare':(hNow.indexOf('github.io')!==-1)?'github':(hNow.indexOf('muse.ai')!==-1)?'muse':(hNow.replace(/[^a-z0-9_:\-]/g,'_').slice(0,48)||'other');
   sendEvent('site_source',siteTag,null);
   var usp=new URLSearchParams(window.location.search||'');
   var utmRaw=usp.get('utm_source')||usp.get('src')||'';
@@ -17630,8 +17681,9 @@ try{
     var hsp=new URLSearchParams(window.location.hash.replace(/^#/, ''));
     utmRaw=hsp.get('utm_source')||hsp.get('src')||'';
   }
-  var utmClean=String(utmRaw).trim().toLowerCase().replace(/[^a-z0-9_:\-]/g,'_').replace(/^[^a-z0-9]+/,'').slice(0,48);
-  if(utmClean)sendEvent('utm_source',utmClean,null);
+  var utmClean=String(utmRaw).trim().toLowerCase().replace(/[\s\u0000-\u001f/\\?#&="'<>`]+/g,'_').replace(/^_+|_+$/g,'').slice(0,48);
+  utmTag=utmClean;
+  if(utmTag)sendEvent('utm_source',utmTag,null);
 }catch(e){/* silent */}
 
 /* ---- touch support + which app opened the venue ----
