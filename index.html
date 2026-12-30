@@ -15158,14 +15158,41 @@ function randomSessionId(){
     +Math.random().toString(36).slice(2,12)
     +Math.random().toString(36).slice(2,8);
 }
+var SOURCE_KEY='krisyu-visit-source-v1';
+function visitSourceTag(){
+  try{
+    var usp=new URLSearchParams(window.location.search||'');
+    var raw=usp.get('utm_source')||usp.get('src')||'';
+    if(!raw&&window.location.hash){
+      var hsp=new URLSearchParams(window.location.hash.replace(/^#/,''));
+      raw=hsp.get('utm_source')||hsp.get('src')||'';
+    }
+    var clean=String(raw).trim().toLowerCase()
+      .replace(/[\s\u0000-\u001f/\\?#&="'<>`]+/g,'_')
+      .replace(/^_+|_+$/g,'').slice(0,48);
+    return clean||null;
+  }catch(e){return null;}
+}
+function visitPageVersion(){
+  try{
+    var h=(window.location&&window.location.hostname||'').toLowerCase();
+    if(h.indexOf('pages.dev')!==-1)return 'cloudflare';
+    if(h.indexOf('github.io')!==-1)return 'github';
+    if(h.indexOf('muse.ai')!==-1)return 'muse';
+    return h.replace(/[^a-z0-9_:\-]/g,'_').slice(0,48)||'other';
+  }catch(e){return 'other';}
+}
+var visitSource=visitSourceTag();
+var prevSource=storageGet('sessionStorage',SOURCE_KEY)||'';
 var sessionId=storageGet('sessionStorage',SESSION_KEY);
 var sessionStart=parseInt(
   storageGet('sessionStorage',SESSION_START_KEY),10);
-if(!sessionId){
+if(!sessionId||(visitSource&&visitSource!==prevSource)){
   sessionId=randomSessionId();
   storageSet('sessionStorage',SESSION_KEY,sessionId);
   sessionStart=Date.now();
   storageSet('sessionStorage',SESSION_START_KEY,String(sessionStart));
+  if(visitSource)storageSet('sessionStorage',SOURCE_KEY,visitSource);
 }
 if(!sessionStart||isNaN(sessionStart)){
   sessionStart=Date.now();
@@ -15375,6 +15402,8 @@ if(!openConfirmed){
     screen:screenSize(),
     language:languageTag(),
     connection:connectionKind(),
+    source:visitSource,
+    page_version:visitPageVersion(),
     /* backend caps: visit_count 1-10000,
        days_since_last 0-3650 */
     visit_count:Math.min(10000,Math.max(1,openVisitCount)),
@@ -15686,7 +15715,7 @@ sendEvent('page_view',null,null);
 var utmTag='';
 try{
   var hNow=(window.location&&window.location.hostname||'').toLowerCase();
-  var siteTag=(hNow.indexOf('github.io')!==-1)?'github':(hNow.indexOf('pages.dev')!==-1)?'cfpages':(hNow.indexOf('muse.ai')!==-1)?'muse':(hNow.replace(/[^a-z0-9_:\-]/g,'_').slice(0,48)||'other');
+  var siteTag=(hNow.indexOf('pages.dev')!==-1)?'cloudflare':(hNow.indexOf('github.io')!==-1)?'github':(hNow.indexOf('muse.ai')!==-1)?'muse':(hNow.replace(/[^a-z0-9_:\-]/g,'_').slice(0,48)||'other');
   sendEvent('site_source',siteTag,null);
   var usp=new URLSearchParams(window.location.search||'');
   var utmRaw=usp.get('utm_source')||usp.get('src')||'';
@@ -15788,7 +15817,7 @@ function openAppKind(){
   return {app:'unknown',via:'ua'};
 }
 try{
-  var openApp=utmTag?{app:utmTag,via:'utm'}:openAppKind();
+  var openApp=openAppKind();
   sendEvent('open_app',openApp.app,openApp.via);
 }catch(e){/* silent */}
 function noteRoute(){
