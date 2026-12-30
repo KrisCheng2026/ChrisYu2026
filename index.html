@@ -3571,7 +3571,10 @@ function applyBackendVideo(id,backendVideo,defaultLabel){
   }
   var fileUrl=cleanUrl(data.url);
   if(id==='xieqingshu-video'&&(!fileUrl||/\/xieqingshu\.mp4(?:[?#].*)?$/i.test(fileUrl))){
-    fileUrl=ASSET_SRC.video1;
+    var hNow=(window.location&&window.location.hostname||'').toLowerCase();
+    fileUrl=(hNow.indexOf('github.io')!==-1||hNow.indexOf('pages.dev')!==-1)
+      ?ASSET_SRC.video1
+      :'https://chrisyu2026.pages.dev/videos/xieqingshu.mp4';
   }
   var oldFileUrl=videoHasFile(video)?video.source.url:'';
   video.source=fileUrl
