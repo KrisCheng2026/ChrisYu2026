@@ -2286,7 +2286,7 @@ var ASSET_SRC={
         <button class="sixBtn ghost" id="gachaSkipMsg" type="button">不用了</button>
       </div>
     </div>
-    <div id="gachaNote">隱藏卡</div>
+    <div id="gachaNote">隱藏卡 中獎機率 1%</div>
   </div>
 </div>
 
@@ -16559,7 +16559,7 @@ document.addEventListener('keydown',function(ev){
         <button class="sixBtn" id="gachaDraw" type="button">去抽卡</button>
       </div>
       <div class="sixStatus" id="gachaStatus" role="status"></div>
-      <div id="gachaNotePanel">隱藏卡</div>
+      <div id="gachaNotePanel">隱藏卡 中獎機率 1%</div>
     </div>
     <button id="sixClose" type="button" aria-label="收起導覽">✕</button>
   </div>
@@ -17494,8 +17494,10 @@ renderGuide();syncFabHidden();
    隱藏卡機率讀後台 settings hidden_card_rate(百分比,
    預設1%,不是測試區的50%);後台沒回傳/值不合法用1%。
    抽中隱藏卡提醒留言,預填「我抽到特別版了喔耶」可改
-   可不送;抽前兩處常駐只寫「隱藏卡」三字,不寫簽名/
-   機率/遊戲效果破梗,那些只在抽中後結果顯示。S6:一般
+   可不送;抽前兩處常駐寫「隱藏卡 N%」,N 跟後台
+   hidden_card_rate 動態顯示(2026-12-30 user:「吼抽卡
+   隱藏機率要寫」),不寫簽名/遊戲效果破梗,那些只在
+   抽中後結果顯示。S6:一般
    卡先向後端 gacha-draw 要結果(同裝置
    同一張),逾時/失敗 fallback 本機隨機;卡面抽中才載;
    行為 log 只記抽卡動作、不記錄抽到哪張。 */
@@ -17538,7 +17540,11 @@ renderGuide();syncFabHidden();
   /* 簽名隱藏卡機率:後台 hidden_card_rate,預設1% */
   var hiddenCardRate=1;
   function renderHiddenRateNote(){
-    var text='隱藏卡';
+    /* 兩處常駐寫機率,跟後台 hidden_card_rate 動態走
+       (2026-12-30 user:「吼抽卡隱藏機率要寫」);
+       後台沒回傳/值不合法時是預設1%。 */
+    var rate=parseFloat(hiddenCardRate.toFixed(4));
+    var text='隱藏卡 中獎機率 '+rate+'%';
     ['gachaNote','gachaNotePanel'].forEach(function(id){
       var note=document.getElementById(id);
       if(note)note.textContent=text;
