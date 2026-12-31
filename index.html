@@ -1669,9 +1669,12 @@
     color:#241505;font-size:11.5px;font-weight:900;
     border:1.5px solid #ffe9b0;box-shadow:0 4px 12px rgba(0,0,0,.45)}
   #sixBadge.on{display:flex}
+  /* 愛心不用框金光 (2026-12-31 user:「太over了」):
+     lit 只留藍光+心跳脈衝,金色光暈與擴散金環都拿掉,
+     「新手任務」金標籤照留。 */
   #sixFab.lit{
     filter:drop-shadow(0 10px 22px rgba(0,0,0,.55))
-      drop-shadow(0 0 24px rgba(242,193,78,.9));
+      drop-shadow(0 0 20px rgba(87,182,255,.8));
     }
   #sixFab.lit svg{animation:sixFabPulse 1s ease-in-out infinite}
   @keyframes sixFabPulse{
@@ -1702,16 +1705,6 @@
   @keyframes sixTagBounce{
     0%,100%{transform:translateX(-50%) translateY(0)}
     50%{transform:translateX(-50%) translateY(-7px)}}
-  #sixFab.quest::before,#sixFab.claim::before{content:'';
-    position:absolute;left:50%;top:52%;width:78px;height:78px;
-    margin:-39px 0 0 -39px;border-radius:50%;
-    border:3px solid rgba(255,216,115,.95);
-    pointer-events:none;
-    animation:sixRingPulse 1.6s ease-out infinite}
-  @keyframes sixRingPulse{
-    0%{transform:scale(.72);opacity:.95}
-    70%{opacity:.25}
-    100%{transform:scale(1.28);opacity:0}}
   body.six-hidden #sixFab{opacity:0;pointer-events:none}
   /* 後台開關 (2026-12-29 user:抽獎機、新手導覽也放設定):
      gacha_enabled 關=抽卡機全藏(3D機台由JS藏,這裡藏走近
@@ -1990,6 +1983,25 @@
   body.video-playing #videoOverlayClose.guideTarget{
     animation:none;outline:none!important;box-shadow:none;
     border-color:rgba(160,185,255,.5)!important}
+  /* 暫停步 (2026-12-30 user 順序:…→暫停→按✕關影片):
+     影片播著也要看得到「按暫停」說明,引導條不縮成
+     膠囊,金光閃暫停鈕;按了暫停,下一步才閃 ✕。 */
+  body.video-playing.guide-pause-step #sixGuideBanner.on{
+    width:min(72vw,300px);max-width:min(72vw,300px);
+    padding:8px 10px;border-radius:13px;opacity:1;
+    background:linear-gradient(165deg,
+      rgba(24,38,84,.9),rgba(9,16,38,.92));
+    border:1.5px solid rgba(242,193,78,.85);
+    flex-wrap:wrap}
+  body.video-playing.guide-pause-step #sixGuideBanner b{
+    font-size:12.5px;white-space:normal;overflow:visible}
+  body.video-playing.guide-pause-step #sixGuideBanner span{
+    display:block}
+  body.video-playing.guide-pause-step
+    #sixGuideBanner.guiding #sixGuideNext,
+  body.video-playing.guide-pause-step
+    #sixGuideBanner.guiding #sixGuideCancel{
+    display:inline-block}
   @media (prefers-reduced-motion: reduce){
     /* 不脈衝,但大金框+大光暈靜態留著,一樣一眼看到 */
     .guideTarget{animation:none;filter:none;
@@ -2018,8 +2030,7 @@
   @media (prefers-reduced-motion: reduce){
     #sixFab,#sixGuideBanner{transition:none}
     #sixFab svg{animation:none}
-    #sixFabTag,#sixFab.quest::before,
-    #sixFab.claim::before{animation:none}
+    #sixFabTag{animation:none}
     #sixFab.lit,.sixSteps li.current,
     .sixSteps li.current .sixTick,
     .sixSteps li.current .sixStepGo,
@@ -2752,6 +2763,84 @@
     body.fallback2d #sixFab{
       top:calc(var(--topbar-h,92px) + 44px)!important}
     #sixFab svg{width:64px;height:60px}}
+
+  /* 左邊 icon 到下面那版使用者已喊「上一動」取消
+     (2026-12-31),整組底部排版撤掉,左欄照舊。 */
+  /* 錄影鈕 (2026-12-31 user:「弄一顆錄影按鈕,按了除了
+     它跟左上角其他 icon 會隱藏,再按 icon 回來;後台可
+     控制這顆鈕出不出現」):右下角紅點鈕(同日 user:
+     「那顆錄影鈕放右下角」,從右上角搬下),按下去進乾淨
+     畫面(body.rec-clean)只留左上角標題卡+這顆,錄影
+     不被選單擋;再按一次全部回來。後台 settings
+     record_button_enabled 關=整顆不出現(預設開,同
+     抽卡/導覽開關)。載入完成(body.ready)或 2D 保底
+     才出現,跟拍照鈕一樣。 */
+  #recBtn{position:fixed;z-index:95;top:auto;
+    bottom:calc(8px +
+      max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)));
+    right:calc(var(--edge,18px) +
+      env(safe-area-inset-right,0px));
+    display:flex;flex-direction:column;align-items:center;
+    gap:2px;width:54px;padding:0;border:0;background:none;
+    cursor:pointer;font-family:inherit;
+    opacity:0;pointer-events:none;transition:opacity .35s}
+  body.ready #recBtn,body.fallback2d #recBtn{
+    opacity:1;pointer-events:auto}
+  body.rec-off #recBtn{display:none!important}
+  .recRing{width:46px;height:46px;border-radius:50%;
+    border:3px solid rgba(255,255,255,.92);
+    display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 38%,
+      rgba(40,52,96,.92),rgba(7,13,31,.88));
+    box-shadow:0 10px 26px rgba(0,0,0,.5),
+      0 0 0 4px rgba(7,13,31,.45),
+      inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .15s}
+  .recDot{width:19px;height:19px;border-radius:50%;
+    background:radial-gradient(circle at 38% 32%,
+      #ff8a7a,#e63a2e 62%,#b8120a);
+    box-shadow:0 0 10px rgba(230,58,46,.65)}
+  #recBtn:active .recRing{transform:scale(.92)}
+  #recBtn:focus-visible{outline:none}
+  #recBtn:focus-visible .recRing{
+    outline:3px solid #ffe9b0;outline-offset:3px}
+  .recLabel{font-size:10px;font-weight:800;
+    letter-spacing:.3em;text-indent:.3em;color:#ffe9b0;
+    text-shadow:0 1px 6px #000,0 0 3px #000}
+  /* 乾淨畫面中:紅點呼吸閃爍像 REC,標籤由 JS 換「顯示」 */
+  body.rec-clean .recDot{
+    animation:recBlink 1.3s ease-in-out infinite}
+  @keyframes recBlink{0%,100%{opacity:1}50%{opacity:.35}}
+  @media (prefers-reduced-motion: reduce){
+    body.rec-clean .recDot{animation:none}}
+  /* 乾淨畫面:除了左上角(#topbar)跟錄影鈕,其他 icon/
+     面板/彈窗全藏。含影音的三處(播放器 dock、2D 保底
+     卡、大螢幕影片控制列)只用 visibility 藏,不用
+     display:none — iPhone Safari 會暫停被 display:none
+     的影片/播放器,錄影中音樂影片要照播;影片彈窗的
+     暗底也拿掉,舞台照樣看得到。 */
+  body.rec-clean #rooms,body.rec-clean #minimapWrap,
+  body.rec-clean #hint,body.rec-clean #enterBtn,
+  body.rec-clean #photoBtn,body.rec-clean #controls,
+  body.rec-clean #toast,body.rec-clean #gachaPrompt,
+  body.rec-clean #arenaPrompt,body.rec-clean #ctrlHint,
+  body.rec-clean #sixFab,body.rec-clean #sixPanel,
+  body.rec-clean #sixGuideBanner,body.rec-clean #floorFab,
+  body.rec-clean #musicPicker,body.rec-clean #videoPicker,
+  body.rec-clean #seatMap,body.rec-clean #gachaOverlay,
+  body.rec-clean #guestbookOverlay,
+  body.rec-clean #photoPreview,body.rec-clean #floorGuide{
+    display:none!important}
+  body.rec-clean #bottomDock,body.rec-clean #fallbackCard,
+  body.rec-clean #videoOverlayCard{
+    visibility:hidden!important;opacity:0!important;
+    pointer-events:none!important}
+  body.rec-clean #videoOverlay{
+    background:transparent!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    pointer-events:none!important}
 </style>
 </head>
 <body>
@@ -3276,6 +3365,14 @@ maybeShow();
   aria-label="拍照不含選單">
   <span class="photoRing" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg></span>
   <span class="photoLabel">拍照</span>
+</button>
+<!-- 錄影鈕 (2026-12-31 user):右下角紅點,按下去只留
+     左上角+這顆,其他 icon 全藏方便錄影;再按全部回來。
+     後台 settings record_button_enabled 可關掉整顆。 -->
+<button id="recBtn" type="button" aria-pressed="false"
+  aria-label="錄影：藏起其他 icon" title="錄影">
+  <span class="recRing" aria-hidden="true"><span class="recDot"></span></span>
+  <span class="recLabel">錄影</span>
 </button>
 <div id="photoFlash" aria-hidden="true"></div>
 <div id="photoPreview" class="hidden" role="dialog" aria-modal="true" aria-label="拍好的照片">
@@ -4772,6 +4869,40 @@ window.__applyTourEnabled=function(value){
   if(!on&&typeof window.__venueCancelTour==='function')
     window.__venueCancelTour();
 };
+/* 錄影鈕 (2026-12-31 user):右下角紅點鈕,按下去進乾淨
+   畫面 — 只留左上角標題卡跟這顆,其他 icon/面板全藏
+   (CSS body.rec-clean),再按一次全部回來,方便螢幕
+   錄影。後台 settings record_button_enabled 控制這顆
+   出不出現:預設開,只有明確 false/0/'false'/'0' 才關
+   (同抽卡/導覽);後台關掉時若正藏著 icon,先把 icon
+   放回來,不留沒鈕可按的乾淨畫面。 */
+window.__recordButtonEnabled=true;
+function setRecClean(on){
+  document.body.classList.toggle('rec-clean',!!on);
+  var btn=document.getElementById('recBtn');
+  if(!btn)return;
+  btn.setAttribute('aria-pressed',on?'true':'false');
+  btn.setAttribute('aria-label',on
+    ?'顯示 icon':'錄影：藏起其他 icon');
+  btn.title=on?'顯示 icon':'錄影';
+  var label=btn.querySelector('.recLabel');
+  if(label)label.textContent=on?'顯示':'錄影';
+}
+window.__applyRecordButtonEnabled=function(value){
+  var on=parseEnabledSetting(value);
+  if(on===null)return;
+  window.__recordButtonEnabled=on;
+  document.body.classList.toggle('rec-off',!on);
+  if(!on)setRecClean(false);
+};
+(function(){
+  var btn=document.getElementById('recBtn');
+  if(!btn)return;
+  btn.addEventListener('click',function(){
+    setRecClean(
+      !document.body.classList.contains('rec-clean'));
+  });
+})();
 var confettiOn=true; /* 滿天紙花預設開著 (user, 2026-12-29:
    「除了播影片時 紙花預設開著」):大廳、場內、2D 保底
    一進來就飄,只有播影片時暫停 (videoConfettiHold,播完/
@@ -16193,7 +16324,8 @@ window.__venueOwnerKey=function(){
             threads_fallback_enabled,threads_urls,threads_embeds,
             youtube_enabled,youtube_urls,
             hidden_card_rate,lobby_dolls_enabled,
-            gacha_enabled,tour_enabled,http_status}
+            gacha_enabled,tour_enabled,record_button_enabled,
+            http_status}
    連結開關 (S7/S8, 2026-12-29):欄位缺席時前端用預設值
    (署名關、Threads 備援關、YouTube 開),見影片 script 的
    __applyLinkSettings;loadSettings 先套開關再套 more_video,
@@ -16409,6 +16541,14 @@ function loadSettings(){
       window.__tourEnabledRaw=data.tour_enabled;
       if(typeof window.__applyTourEnabled==='function')
         window.__applyTourEnabled(data.tour_enabled);
+    }
+    if('record_button_enabled' in data){
+      window.__recordButtonEnabledRaw=
+        data.record_button_enabled;
+      if(typeof window.__applyRecordButtonEnabled
+         ==='function')
+        window.__applyRecordButtonEnabled(
+          data.record_button_enabled);
     }
     if('hidden_card_rate' in data){
       /* 抽卡模組在後面才載入:先存原值,它載入時自己套;
@@ -18995,7 +19135,7 @@ window.__venueGuideDraws={
 var flow=null,flowTimer=null;
 var FLOW_META={
   replay:{no:'第1項',name:'回到那一晚',status:'sixReplayStatus',
-    doneText:'影片播起來了。'},
+    doneText:'影片暫停、關好了。'},
   post:{no:'第2項',name:'拍照明信片',status:'sixPostStatus',
     doneText:'照片存好了。'},
   msg:{no:'留言',name:'留一句話（可跳過）',status:null,
@@ -19047,15 +19187,18 @@ function enterStep(){
     retrySub:'還沒進去，再按一次「走進去」。'};
 }
 function seatBtnStep(doneFn){
-  /* 座位圖點小地圖開 (場內下層「視角」格子也在),
-     導覽金光指小地圖,不用先開下層。 */
+  /* 金光指入場下層「視角」格子(seatMapBtn 本人就在
+     下層裡;下層沒展開時 menuLinkAlt 會先放出下層,
+     人在另一區就先指第一層那顆切過去)。小地圖點了
+     只是代按同一顆,不是金光目標。2D 保底指
+     fbSeatMapBtn。 */
   return {id:'seatBtn',short:'視角',
     match:'#seatMapBtn,#fbSeatMapBtn',
-    title:'按選單裡「視角」',
-    sub:'打開視角座位圖。',
+    title:'按入場下層「視角」',
+    sub:'打開座位圖。',
     done:function(){return openNow('seatMap')||doneFn();},
     verify:function(){return openNow('seatMap');},
-    retrySub:'座位圖還沒打開，再按一次選單裡「視角」。'};
+    retrySub:'座位圖還沒打開，再按一次入場下層「視角」。'};
 }
 /* 打叉繼續 (2026-12-29 user:「都沒有打叉回導覽」更正
    為引導人家打叉繼續):每一步做完、面板還開著擋住
@@ -19087,23 +19230,44 @@ function buildSteps(key){
     steps.push({id:'seatFloor',short:'特2',
       match:'[data-seat="floor"]',
       title:'點「特 2」那一區',
-      sub:'坐到特2看舞台。',
+      sub:'坐到特2，先看舞台變化。',
       done:atFloor,
       verify:function(){return !openNow('seatMap');},
       alt:function(){
         return openNow('seatMap')?null:{
           match:'#seatMapBtn,#fbSeatMapBtn',
-          sub:'先按「視角」，再點「特 2」。'};},
+          sub:'先按入場下層「視角」，再點「特 2」。'};},
       retrySub:'再點一次「特 2」那一區。'});
     steps.push(closeStep('closeSeat','seatMap','#seatMapClose',
       '座位圖','按 ✕ 關掉。'));
+    /* 舞台變化 (2026-12-30 user 順序:走進去→入場下層
+       「視角」→點特2→舞台變化→「直接播寫情書」,
+       沒跳出來就走「影音」選片→暫停→按✕關影片):
+       坐好先看舞台變化,變化完提示跳出來(或影片自己
+       播起來)才進下一步;等太久沒跳出來,就改指入場
+       下層「影音」選片,不卡在這步。 */
+    steps.push({id:'stageChange',short:'舞台變化',
+      match:'#arenaPlayBtn',
+      title:'看舞台變化',
+      sub:'變化完「直接播寫情書」會跳出來。',
+      waitingSub:'舞台變化中…變化完「直接播寫情書」會跳出來，沒跳出來就走「影音」選片。',
+      done:function(){
+        return anyVisible('#arenaPlayBtn')||
+          openNow('videoPicker')||videoOpen();},
+      alt:function(){
+        if(anyVisible('#arenaPlayBtn'))return null;
+        if(flow&&Date.now()-flow.stepSince>7000)
+          return {match:'#lightToggleBtn',
+            sub:'「直接播寫情書」沒跳出來，按入場下層「影音」選片。'};
+        return null;},
+      retrySub:'舞台變化完，按「直接播寫情書」；沒跳出來就走「影音」選片。'});
     /* 進場先舞台變換、換完自動播寫情書,這步多半
        自動完成;沒播起來(寫情書空位未開)就走重點提示
        「直接播寫情書」,提示收起就請它再跳出來。 */
     steps.push({id:'play',short:'直接播寫情書',
       match:'#arenaPlayBtn',
       title:'按「直接播寫情書」',
-      sub:'影片上大螢幕。',
+      sub:'影片上大螢幕。沒跳出來就走「影音」選片。',
       done:function(){
         return openNow('videoPicker')||videoOpen()||
           isFallback();},
@@ -19117,7 +19281,7 @@ function buildSteps(key){
           return null;
         }
         return {match:'#zoneArenaBtn',
-          sub:'先按左邊「進場」，重點提示跳出來再按「直接播寫情書」。'};},
+          sub:'先按左邊「進場」，舞台變化完「直接播寫情書」跳出來再按它；沒跳出來就走「影音」選片。'};},
       retrySub:'影片還沒播起來，再按一次「直接播寫情書」。'});
     steps.push({id:'videoSelect',short:'一支影片',
       match:'#videoPicker [data-video-select]',
@@ -19129,17 +19293,35 @@ function buildSteps(key){
         if(openNow('videoPicker'))return null;
         return anyVisible('#lightToggleBtn')
           ?{match:'#lightToggleBtn',
-            sub:'先按「影音」，再選一支。'}
+            sub:'先按入場下層「影音」，再選一支。'}
           :{match:'#arenaPlayBtn',
             sub:'先按「直接播寫情書」。'};},
       retrySub:'影片還沒播起來，再選一次。'});
+    /* 暫停 (2026-12-30 user 順序:…選片→暫停→按✕
+       關影片):播起來先引導按暫停,停好了才閃 ✕。
+       判斷看暫停鈕字面:還寫「暫停」就是還沒按;變
+       「播放/重播」才算停好。影片已先被關掉就直接
+       過,不卡人。 */
+    var videoPaused=function(){
+      if(!videoOpen())return true;
+      var t=$('stageVideoToggle');
+      var label=t?(t.textContent||''):'';
+      return label.indexOf('播放')!==-1||
+        label.indexOf('重播')!==-1;};
+    steps.push({id:'pauseVideo',short:'暫停',
+      match:'#stageVideoToggle',
+      title:'按「暫停」',
+      sub:'先暫停，再按 ✕ 關影片。',
+      done:videoPaused,
+      verify:videoPaused,
+      retrySub:'再按一次「暫停」。'});
     steps.push(closeStep('closeVideo','videoOverlay',
       '#videoOverlayClose','影片',
-      '看夠了按 ✕。',
-      '看完按 ✕ 關掉影片'));
+      '暫停好了，按 ✕ 關影片。',
+      '按 ✕ 關掉影片'));
   }else if(key==='post'){
     /* 先切二樓再拍 (2026-12-30 user,取代先切全景):
-       拍照前先引導按最下面「視角」開座位圖、點
+       拍照前先引導按左邊「視角」開座位圖、點
        「二樓看台」切到二樓,切好才亮拍照金圈;
        已經在二樓這幾步自動跳過。判斷看房間狀態
        room==='upper',地點字與2D保底狀態字當備援。 */
@@ -19157,7 +19339,7 @@ function buildSteps(key){
       alt:function(){
         return openNow('seatMap')?null:{
           match:'#seatMapBtn,#fbSeatMapBtn',
-          backSub:'先按「視角」，再點「二樓正對舞台」。'};},
+          backSub:'先按入場下層「視角」，再點「二樓正對舞台」。'};},
       retrySub:'再點一次「二樓正對舞台」那一區。'});
     steps.push(closeStep('closeSeat','seatMap','#seatMapClose',
       '座位圖','按 ✕ 關掉。'));
@@ -19303,6 +19485,16 @@ function showStep(noteSub){
   }
   if(flow.i>=flow.steps.length){finishFlow();return;}
   var step=flow.steps[flow.i];
+  /* 這一步第一次亮相才起算等待時間(舞台變化等提示
+     跳出來、進場動畫看門狗都看 stepSince);跳過已
+     完成步驟時不沿用上一步的時間。暫停步掛 body
+     class,影片播著引導條也不縮(見 CSS)。 */
+  if(flow.shownStepId!==step.id){
+    flow.shownStepId=step.id;
+    flow.stepSince=Date.now();
+  }
+  document.body.classList.toggle('guide-pause-step',
+    step.id==='pauseVideo');
   /* 目標被關掉的面板包住時(座位圖/影音/影片清單先
      被關掉),金光改閃重開的那顆、小提示講清楚先按
      哪顆,不讓人對著消失的目標卡住。 */
@@ -19333,6 +19525,7 @@ function stopFlowTimer(){
 }
 function endFlow(){
   flow=null;stopFlowTimer();clearGuideTargets();
+  document.body.classList.remove('guide-pause-step');
   var b=$('sixGuideBanner');
   if(b)b.classList.remove('guiding');
   renderGuide();
